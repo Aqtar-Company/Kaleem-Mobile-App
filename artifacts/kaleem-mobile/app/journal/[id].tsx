@@ -171,6 +171,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
+    textAlign: "right",
   },
   contentInput: {
     fontSize: 16,
@@ -179,6 +180,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     lineHeight: 26,
     minHeight: 280,
+    textAlign: "right",
   },
   tagsSection: { borderTopWidth: 1, paddingHorizontal: 20, paddingVertical: 16, gap: 12 },
   tagsSectionTitle: { fontSize: 15, fontWeight: "600", fontFamily: "Inter_600SemiBold", textAlign: "right" },

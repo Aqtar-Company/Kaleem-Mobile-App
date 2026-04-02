@@ -138,13 +138,6 @@ export default function ChatScreen() {
           },
         ]}
       >
-        <TouchableOpacity
-          style={[styles.sendBtn, { backgroundColor: input.trim() ? colors.primary : colors.muted }]}
-          onPress={handleSend}
-          disabled={!input.trim() || isTyping}
-        >
-          <Feather name="send" size={18} color={input.trim() ? "#fff" : colors.mutedForeground} />
-        </TouchableOpacity>
         <TextInput
           style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, borderRadius: colors.radius }]}
           value={input}
@@ -156,6 +149,13 @@ export default function ChatScreen() {
           textAlign="right"
           onSubmitEditing={handleSend}
         />
+        <TouchableOpacity
+          style={[styles.sendBtn, { backgroundColor: input.trim() ? colors.primary : colors.muted }]}
+          onPress={handleSend}
+          disabled={!input.trim() || isTyping}
+        >
+          <Feather name="send" size={18} color={input.trim() ? "#fff" : colors.mutedForeground} style={{ transform: [{ scaleX: -1 }] }} />
+        </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
@@ -221,6 +221,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     maxHeight: 100,
+    textAlign: "right",
   },
   sendBtn: {
     width: 44,

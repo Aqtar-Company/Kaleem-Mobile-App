@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   moodBtn: { alignItems: "center", padding: 8, gap: 4, flex: 1, marginHorizontal: 2 },
   moodEmoji: { fontSize: 28 },
   moodLabel: { fontSize: 10, fontFamily: "Inter_500Medium", textAlign: "center" },
-  noteInput: { borderWidth: 1.5, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 70 },
+  noteInput: { borderWidth: 1.5, padding: 12, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 70, textAlign: "right" },
   saveBtn: {
     flexDirection: "row",
     alignItems: "center",

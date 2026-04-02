@@ -396,6 +396,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     minHeight: 90,
+    textAlign: "right",
   },
   sendBtn: {
     flexDirection: "row",

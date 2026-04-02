@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     gap: 10,
   },
-  searchText: { flex: 1, fontSize: 15, fontFamily: "Inter_400Regular" },
+  searchText: { flex: 1, fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "right" },
   filters: { paddingVertical: 12, borderBottomWidth: 1 },
   filterChip: { paddingVertical: 7, paddingHorizontal: 16 },
   filterText: { fontSize: 13, fontFamily: "Inter_500Medium" },

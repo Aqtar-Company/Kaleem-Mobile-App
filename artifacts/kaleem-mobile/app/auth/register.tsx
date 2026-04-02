@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: "500", fontFamily: "Inter_500Medium", textAlign: "right", marginBottom: 8 },
   inputContainer: { flexDirection: "row", alignItems: "center", borderWidth: 1.5 },
   inputIcon: { paddingHorizontal: 14 },
-  input: { flex: 1, fontSize: 15, fontFamily: "Inter_400Regular", paddingVertical: 14, paddingRight: 14 },
+  input: { flex: 1, fontSize: 15, fontFamily: "Inter_400Regular", paddingVertical: 14, paddingEnd: 14, textAlign: "right" },
   terms: { fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 20, lineHeight: 20 },
   loginLink: { alignItems: "center", marginTop: 16 },
   loginText: { fontSize: 14, fontFamily: "Inter_400Regular" },
