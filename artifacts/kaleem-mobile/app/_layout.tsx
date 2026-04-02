@@ -5,10 +5,11 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, router } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -16,6 +17,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/context/AuthContext";
 import { ChatProvider } from "@/context/ChatContext";
+import { FavoritesProvider } from "@/context/FavoritesContext";
+import { MoodProvider } from "@/context/MoodContext";
+import { JournalProvider } from "@/context/JournalContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,6 +29,7 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="onboarding" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="auth/login" />
       <Stack.Screen name="auth/register" />
@@ -35,6 +40,11 @@ function RootLayoutNav() {
       <Stack.Screen name="consultations/index" />
       <Stack.Screen name="consultations/[id]" />
       <Stack.Screen name="sessions/report/[id]" />
+      <Stack.Screen name="emergency" />
+      <Stack.Screen name="mood/index" />
+      <Stack.Screen name="journal/index" />
+      <Stack.Screen name="journal/[id]" />
+      <Stack.Screen name="schedule" />
     </Stack>
   );
 }
@@ -62,9 +72,15 @@ export default function RootLayout() {
           <GestureHandlerRootView>
             <KeyboardProvider>
               <AuthProvider>
-                <ChatProvider>
-                  <RootLayoutNav />
-                </ChatProvider>
+                <FavoritesProvider>
+                  <MoodProvider>
+                    <JournalProvider>
+                      <ChatProvider>
+                        <RootLayoutNav />
+                      </ChatProvider>
+                    </JournalProvider>
+                  </MoodProvider>
+                </FavoritesProvider>
               </AuthProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>

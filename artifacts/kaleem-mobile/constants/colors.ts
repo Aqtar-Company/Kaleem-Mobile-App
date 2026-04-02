@@ -2,33 +2,47 @@ const colors = {
   light: {
     text: "#1a2e25",
     tint: "#1a7a52",
-
     background: "#f5f8f6",
     foreground: "#1a2e25",
-
     card: "#ffffff",
     cardForeground: "#1a2e25",
-
     primary: "#1a7a52",
     primaryForeground: "#ffffff",
-
     secondary: "#e8f5ef",
     secondaryForeground: "#1a7a52",
-
     muted: "#eef3f0",
     mutedForeground: "#6b8878",
-
     accent: "#d4a853",
     accentForeground: "#ffffff",
-
     destructive: "#e53e3e",
     destructiveForeground: "#ffffff",
-
     border: "#dde9e3",
     input: "#dde9e3",
-
     surface: "#ffffff",
     surfaceAlt: "#eef3f0",
+  },
+
+  dark: {
+    text: "#e8f5ef",
+    tint: "#4caf82",
+    background: "#0d1a13",
+    foreground: "#e8f5ef",
+    card: "#152219",
+    cardForeground: "#e8f5ef",
+    primary: "#4caf82",
+    primaryForeground: "#0d1a13",
+    secondary: "#1c3528",
+    secondaryForeground: "#4caf82",
+    muted: "#1a2e22",
+    mutedForeground: "#8aab99",
+    accent: "#d4a853",
+    accentForeground: "#0d1a13",
+    destructive: "#f56565",
+    destructiveForeground: "#0d1a13",
+    border: "#1e3a2b",
+    input: "#1e3a2b",
+    surface: "#152219",
+    surfaceAlt: "#1a2e22",
   },
 
   radius: 14,

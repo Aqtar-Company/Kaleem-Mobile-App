@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -12,12 +13,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
+import { useFavorites } from "@/context/FavoritesContext";
 import { Card, Badge } from "@/components/UI";
 import { CONSULTANTS, SERVICES, type Consultant } from "@/data/mockData";
 
 function ConsultantCard({ consultant }: { consultant: Consultant }) {
   const colors = useColors();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const service = SERVICES.find((s) => s.id === consultant.serviceId);
+  const fav = isFavorite(consultant.id);
   return (
     <Card
       style={styles.card}
@@ -28,6 +32,15 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
           <View style={[styles.avatar, { backgroundColor: consultant.available ? colors.primary : colors.muted }]}>
             <Text style={styles.avatarText}>{consultant.name.charAt(0)}</Text>
           </View>
+          <TouchableOpacity
+            style={[styles.favBtn, { backgroundColor: fav ? "#fee2e2" : colors.surfaceAlt }]}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              toggleFavorite(consultant.id);
+            }}
+          >
+            <Feather name="heart" size={14} color={fav ? "#e53e3e" : colors.mutedForeground} />
+          </TouchableOpacity>
         </View>
         <View style={styles.cardInfo}>
           <View style={styles.nameRow}>

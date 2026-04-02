@@ -13,9 +13,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/AuthContext";
+import { useMood } from "@/context/MoodContext";
 import { useColors } from "@/hooks/useColors";
 import { Card, SectionTitle, Badge } from "@/components/UI";
 import { SERVICES, CONSULTANTS, type Service } from "@/data/mockData";
+
+const MOOD_EMOJIS = ["😢", "😟", "😐", "🙂", "😊"];
 
 function ServiceCard({ service, onPress }: { service: Service; onPress: () => void }) {
   const colors = useColors();
@@ -47,6 +50,7 @@ export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { todayEntry } = useMood();
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const availableConsultants = CONSULTANTS.filter((c) => c.available).slice(0, 3);
 
@@ -56,114 +60,179 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
-    >
-      <LinearGradient
-        colors={["#1a7a52", "#0f5c3a"]}
-        style={[styles.headerGradient, { paddingTop: topPadding + 16 }]}
+    <View style={[styles.wrapper, { backgroundColor: colors.background }]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
       >
-        <View style={styles.headerTop}>
-          <TouchableOpacity
-            style={styles.notifBtn}
-            onPress={() => router.push("/notifications")}
-          >
-            <Feather name="bell" size={22} color="#fff" />
-          </TouchableOpacity>
-          <View>
-            <Text style={styles.greeting}>أهلاً،</Text>
-            <Text style={styles.userName}>{user?.name || "ضيف"}</Text>
-          </View>
-        </View>
-
-        <View style={[styles.walletCard, { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: colors.radius }]}>
-          <View style={styles.walletRow}>
-            <TouchableOpacity
-              style={[styles.chargeBtn, { backgroundColor: "#d4a853" }]}
-              onPress={() => router.push("/(tabs)/wallet")}
-            >
-              <Feather name="plus" size={14} color="#fff" />
-              <Text style={styles.chargeBtnText}>شحن</Text>
-            </TouchableOpacity>
+        <LinearGradient
+          colors={["#1a7a52", "#0f5c3a"]}
+          style={[styles.headerGradient, { paddingTop: topPadding + 16 }]}
+        >
+          <View style={styles.headerTop}>
+            <View style={styles.headerActions}>
+              <TouchableOpacity
+                style={styles.notifBtn}
+                onPress={() => router.push("/notifications")}
+              >
+                <Feather name="bell" size={22} color="#fff" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.notifBtn}
+                onPress={() => router.push("/schedule")}
+              >
+                <Feather name="calendar" size={22} color="#fff" />
+              </TouchableOpacity>
+            </View>
             <View>
-              <Text style={styles.walletLabel}>رصيد محفظتك</Text>
-              <Text style={styles.walletBalance}>${user?.walletBalance || 0}</Text>
+              <Text style={styles.greeting}>أهلاً،</Text>
+              <Text style={styles.userName}>{user?.name || "ضيف"}</Text>
             </View>
           </View>
-          <View style={[styles.divider, { backgroundColor: "rgba(255,255,255,0.2)" }]} />
-          <View style={styles.aiRow}>
-            <Feather name="message-circle" size={16} color="rgba(255,255,255,0.8)" />
-            <Text style={styles.aiLabel}>رسائل كليم AI المتبقية: {user?.aiMessages || 0}</Text>
-          </View>
-        </View>
-      </LinearGradient>
 
-      <View style={styles.content}>
-        <TouchableOpacity
-          style={[styles.aiPrompt, { backgroundColor: colors.card, borderRadius: colors.radius, borderColor: colors.primary + "30" }]}
-          onPress={() => router.push("/(tabs)/chat")}
-          activeOpacity={0.8}
-        >
-          <View style={[styles.aiIcon, { backgroundColor: colors.primary }]}>
-            <Feather name="cpu" size={18} color="#fff" />
-          </View>
-          <View style={styles.aiPromptText}>
-            <Text style={[styles.aiPromptTitle, { color: colors.foreground }]}>كليم AI</Text>
-            <Text style={[styles.aiPromptSub, { color: colors.mutedForeground }]}>كيف يمكنني مساعدتك اليوم؟</Text>
-          </View>
-          <Feather name="arrow-left" size={20} color={colors.primary} />
-        </TouchableOpacity>
-
-        <SectionTitle title="خدماتنا" />
-        <View style={styles.servicesGrid}>
-          {SERVICES.map((service) => (
-            <ServiceCard key={service.id} service={service} onPress={() => handleServicePress(service.id)} />
-          ))}
-        </View>
-
-        <SectionTitle
-          title="مستشارون متاحون"
-          action="عرض الكل"
-          onAction={() => router.push("/consultants")}
-        />
-        {availableConsultants.map((consultant) => (
-          <Card
-            key={consultant.id}
-            style={styles.consultantCard}
-            onPress={() => router.push({ pathname: "/consultants/[id]", params: { id: consultant.id } })}
-          >
-            <View style={styles.consultantRow}>
-              <View style={[styles.consultantAvatar, { backgroundColor: colors.primary }]}>
-                <Text style={styles.consultantInitial}>{consultant.name.charAt(0)}</Text>
+          <View style={[styles.walletCard, { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: colors.radius }]}>
+            <View style={styles.walletRow}>
+              <TouchableOpacity
+                style={[styles.chargeBtn, { backgroundColor: "#d4a853" }]}
+                onPress={() => router.push("/(tabs)/wallet")}
+              >
+                <Feather name="plus" size={14} color="#fff" />
+                <Text style={styles.chargeBtnText}>شحن</Text>
+              </TouchableOpacity>
+              <View>
+                <Text style={styles.walletLabel}>رصيد محفظتك</Text>
+                <Text style={styles.walletBalance}>${user?.walletBalance || 0}</Text>
               </View>
-              <View style={styles.consultantInfo}>
-                <Text style={[styles.consultantName, { color: colors.foreground }]}>{consultant.name}</Text>
-                <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>{consultant.title}</Text>
-                <View style={styles.consultantMeta}>
-                  <View style={styles.ratingRow}>
-                    <Feather name="star" size={12} color="#d4a853" />
-                    <Text style={[styles.rating, { color: colors.mutedForeground }]}>{consultant.rating}</Text>
+            </View>
+            <View style={[styles.divider, { backgroundColor: "rgba(255,255,255,0.2)" }]} />
+            <View style={styles.aiRow}>
+              <Feather name="message-circle" size={16} color="rgba(255,255,255,0.8)" />
+              <Text style={styles.aiLabel}>رسائل كليم AI المتبقية: {user?.aiMessages || 0}</Text>
+            </View>
+          </View>
+        </LinearGradient>
+
+        <View style={styles.content}>
+          {/* Quick Actions Row */}
+          <View style={styles.quickRow}>
+            {/* Mood Widget */}
+            <TouchableOpacity
+              style={[styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+              onPress={() => router.push("/mood")}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.quickEmoji}>
+                {todayEntry ? MOOD_EMOJIS[todayEntry.mood - 1] : "🌱"}
+              </Text>
+              <Text style={[styles.quickTitle, { color: colors.foreground }]}>
+                {todayEntry ? "مزاج اليوم" : "سجّل مزاجك"}
+              </Text>
+              <Text style={[styles.quickSub, { color: colors.mutedForeground }]}>
+                {todayEntry ? "تم التسجيل ✓" : "لم تسجل بعد"}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Journal Widget */}
+            <TouchableOpacity
+              style={[styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+              onPress={() => router.push("/journal")}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.quickEmoji}>📓</Text>
+              <Text style={[styles.quickTitle, { color: colors.foreground }]}>اليوميات</Text>
+              <Text style={[styles.quickSub, { color: colors.mutedForeground }]}>سجّل أفكارك</Text>
+            </TouchableOpacity>
+
+            {/* Schedule Widget */}
+            <TouchableOpacity
+              style={[styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+              onPress={() => router.push("/schedule")}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.quickEmoji}>📅</Text>
+              <Text style={[styles.quickTitle, { color: colors.foreground }]}>الجدول</Text>
+              <Text style={[styles.quickSub, { color: colors.mutedForeground }]}>مواعيدك</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* AI Chat Prompt */}
+          <TouchableOpacity
+            style={[styles.aiPrompt, { backgroundColor: colors.card, borderRadius: colors.radius, borderColor: colors.primary + "30" }]}
+            onPress={() => router.push("/(tabs)/chat")}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.aiIcon, { backgroundColor: colors.primary }]}>
+              <Feather name="cpu" size={18} color="#fff" />
+            </View>
+            <View style={styles.aiPromptText}>
+              <Text style={[styles.aiPromptTitle, { color: colors.foreground }]}>كليم AI</Text>
+              <Text style={[styles.aiPromptSub, { color: colors.mutedForeground }]}>كيف يمكنني مساعدتك اليوم؟</Text>
+            </View>
+            <Feather name="arrow-left" size={20} color={colors.primary} />
+          </TouchableOpacity>
+
+          <SectionTitle title="خدماتنا" />
+          <View style={styles.servicesGrid}>
+            {SERVICES.map((service) => (
+              <ServiceCard key={service.id} service={service} onPress={() => handleServicePress(service.id)} />
+            ))}
+          </View>
+
+          <SectionTitle
+            title="مستشارون متاحون"
+            action="عرض الكل"
+            onAction={() => router.push("/consultants")}
+          />
+          {availableConsultants.map((consultant) => (
+            <Card
+              key={consultant.id}
+              style={styles.consultantCard}
+              onPress={() => router.push({ pathname: "/consultants/[id]", params: { id: consultant.id } })}
+            >
+              <View style={styles.consultantRow}>
+                <View style={[styles.consultantAvatar, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.consultantInitial}>{consultant.name.charAt(0)}</Text>
+                </View>
+                <View style={styles.consultantInfo}>
+                  <Text style={[styles.consultantName, { color: colors.foreground }]}>{consultant.name}</Text>
+                  <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>{consultant.title}</Text>
+                  <View style={styles.consultantMeta}>
+                    <View style={styles.ratingRow}>
+                      <Feather name="star" size={12} color="#d4a853" />
+                      <Text style={[styles.rating, { color: colors.mutedForeground }]}>{consultant.rating}</Text>
+                    </View>
+                    <Text style={[styles.sessions, { color: colors.mutedForeground }]}>{consultant.sessions} جلسة</Text>
                   </View>
-                  <Text style={[styles.sessions, { color: colors.mutedForeground }]}>{consultant.sessions} جلسة</Text>
+                </View>
+                <View style={styles.consultantRight}>
+                  <Text style={[styles.price, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
+                  <Text style={[styles.perSession, { color: colors.mutedForeground }]}>/ جلسة</Text>
+                  <Badge label="متاح" color="#1a7a52" bgColor="#e8f5ef" />
                 </View>
               </View>
-              <View style={styles.consultantRight}>
-                <Text style={[styles.price, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
-                <Text style={[styles.perSession, { color: colors.mutedForeground }]}>/ جلسة</Text>
-                <Badge label="متاح" color="#1a7a52" bgColor="#e8f5ef" />
-              </View>
-            </View>
-          </Card>
-        ))}
-      </View>
-    </ScrollView>
+            </Card>
+          ))}
+        </View>
+      </ScrollView>
+
+      {/* Emergency FAB */}
+      <TouchableOpacity
+        style={[styles.emergencyFab]}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+          router.push("/emergency");
+        }}
+        activeOpacity={0.85}
+      >
+        <Feather name="alert-circle" size={20} color="#fff" />
+        <Text style={styles.emergencyFabText}>طوارئ</Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  wrapper: { flex: 1 },
   headerGradient: {
     paddingHorizontal: 20,
     paddingBottom: 28,
@@ -176,6 +245,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     marginBottom: 20,
   },
+  headerActions: { flexDirection: "row", gap: 8 },
   notifBtn: {
     width: 40,
     height: 40,
@@ -203,6 +273,11 @@ const styles = StyleSheet.create({
   aiRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   aiLabel: { color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: "Inter_400Regular" },
   content: { padding: 20 },
+  quickRow: { flexDirection: "row", gap: 10, marginBottom: 20 },
+  quickCard: { flex: 1, padding: 12, borderWidth: 1, alignItems: "center", gap: 4 },
+  quickEmoji: { fontSize: 26, marginBottom: 2 },
+  quickTitle: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "center" },
+  quickSub: { fontSize: 10, fontFamily: "Inter_400Regular", textAlign: "center" },
   aiPrompt: {
     flexDirection: "row",
     alignItems: "center",
@@ -271,4 +346,22 @@ const styles = StyleSheet.create({
   consultantRight: { alignItems: "center", gap: 4 },
   price: { fontSize: 18, fontWeight: "700", fontFamily: "Inter_700Bold" },
   perSession: { fontSize: 11, fontFamily: "Inter_400Regular" },
+  emergencyFab: {
+    position: "absolute",
+    bottom: 90,
+    left: 20,
+    backgroundColor: "#e53e3e",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 28,
+    gap: 7,
+    shadowColor: "#e53e3e",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  emergencyFabText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
 });

@@ -1,18 +1,23 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import {
   Alert,
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View,
+  useColorScheme,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/AuthContext";
+import { useMood } from "@/context/MoodContext";
+import { useJournal } from "@/context/JournalContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import { useColors } from "@/hooks/useColors";
 import { Card, Divider } from "@/components/UI";
 
@@ -23,6 +28,7 @@ function MenuItem({
   color,
   value,
   showArrow = true,
+  right,
 }: {
   icon: keyof typeof Feather.glyphMap;
   label: string;
@@ -30,12 +36,15 @@ function MenuItem({
   color?: string;
   value?: string;
   showArrow?: boolean;
+  right?: React.ReactNode;
 }) {
   const colors = useColors();
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.menuLeft}>
-        {showArrow && <Feather name="chevron-left" size={18} color={colors.mutedForeground} />}
+        {right ?? (
+          showArrow && <Feather name="chevron-left" size={18} color={colors.mutedForeground} />
+        )}
         {value && <Text style={[styles.menuValue, { color: colors.mutedForeground }]}>{value}</Text>}
       </View>
       <View style={styles.menuRight}>
@@ -52,7 +61,13 @@ export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
+  const { entries: moodEntries, todayEntry } = useMood();
+  const { entries: journalEntries } = useJournal();
+  const { favorites } = useFavorites();
+  const colorScheme = useColorScheme();
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
+
+  const MOOD_EMOJIS = ["😢", "😟", "😐", "🙂", "😊"];
 
   const handleLogout = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -104,17 +119,56 @@ export default function ProfileScreen() {
             <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>رصيد المحفظة</Text>
           </View>
           <View style={[styles.statBox, { backgroundColor: colors.secondary, borderRadius: colors.radius }]}>
-            <Text style={[styles.statNumber, { color: colors.primary }]}>{user?.aiMessages || 0}</Text>
-            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>رسائل AI</Text>
+            <Text style={[styles.statNumber, { color: colors.primary }]}>{journalEntries.length}</Text>
+            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>مذكرات</Text>
           </View>
           <View style={[styles.statBox, { backgroundColor: colors.secondary, borderRadius: colors.radius }]}>
-            <Text style={[styles.statNumber, { color: colors.primary }]}>2</Text>
-            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>جلسات</Text>
+            <Text style={[styles.statNumber, { color: colors.primary }]}>{moodEntries.length}</Text>
+            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>أيام تتبعت</Text>
           </View>
         </View>
       </View>
 
+      {/* Wellness Summary */}
       <View style={styles.content}>
+        <Card style={styles.wellnessCard}>
+          <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>صحتك النفسية</Text>
+          <View style={styles.wellnessRow}>
+            <TouchableOpacity
+              style={[styles.wellnessItem, { backgroundColor: colors.secondary, borderRadius: colors.radius - 4 }]}
+              onPress={() => router.push("/mood")}
+            >
+              <Text style={styles.wellnessEmoji}>
+                {todayEntry ? MOOD_EMOJIS[todayEntry.mood - 1] : "🌱"}
+              </Text>
+              <Text style={[styles.wellnessLabel, { color: colors.foreground }]}>متتبع المزاج</Text>
+              <Text style={[styles.wellnessSub, { color: colors.primary }]}>
+                {todayEntry ? "مسجّل ✓" : "سجّل اليوم"}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.wellnessItem, { backgroundColor: colors.secondary, borderRadius: colors.radius - 4 }]}
+              onPress={() => router.push("/journal")}
+            >
+              <Text style={styles.wellnessEmoji}>📓</Text>
+              <Text style={[styles.wellnessLabel, { color: colors.foreground }]}>اليوميات</Text>
+              <Text style={[styles.wellnessSub, { color: colors.primary }]}>
+                {journalEntries.length} مذكرة
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.wellnessItem, { backgroundColor: colors.secondary, borderRadius: colors.radius - 4 }]}
+              onPress={() => router.push("/schedule")}
+            >
+              <Text style={styles.wellnessEmoji}>📅</Text>
+              <Text style={[styles.wellnessLabel, { color: colors.foreground }]}>الجدول</Text>
+              <Text style={[styles.wellnessSub, { color: colors.primary }]}>مواعيدك</Text>
+            </TouchableOpacity>
+          </View>
+        </Card>
+
         <Card style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>حسابي</Text>
           <MenuItem icon="user" label="تعديل الملف الشخصي" onPress={() => {}} />
@@ -123,7 +177,21 @@ export default function ProfileScreen() {
           <Divider />
           <MenuItem icon="lock" label="تغيير كلمة المرور" onPress={() => {}} />
           <Divider />
-          <MenuItem icon="globe" label="اللغة" onPress={() => {}} value="العربية" />
+          <MenuItem
+            icon="moon"
+            label="الوضع الليلي"
+            showArrow={false}
+            right={
+              <View style={styles.darkModeInfo}>
+                <Text style={[styles.darkModeValue, { color: colors.mutedForeground }]}>
+                  {colorScheme === "dark" ? "مفعّل" : "معطّل"}
+                </Text>
+                <Text style={[styles.darkModeNote, { color: colors.mutedForeground }]}>
+                  (يتبع إعداد الجهاز)
+                </Text>
+              </View>
+            }
+          />
         </Card>
 
         <Card style={styles.section}>
@@ -132,7 +200,16 @@ export default function ProfileScreen() {
           <Divider />
           <MenuItem icon="credit-card" label="محفظتي" onPress={() => router.push("/(tabs)/wallet")} />
           <Divider />
-          <MenuItem icon="clock" label="سجل الاستشارات" onPress={() => {}} />
+          <MenuItem
+            icon="heart"
+            label="المستشارون المفضلون"
+            onPress={() => router.push("/consultants")}
+            value={favorites.length > 0 ? `${favorites.length}` : ""}
+          />
+          <Divider />
+          <MenuItem icon="edit-3" label="الاستشارات الكتابية" onPress={() => router.push("/consultations")} />
+          <Divider />
+          <MenuItem icon="alert-circle" label="مركز الطوارئ" onPress={() => router.push("/emergency")} color="#e53e3e" />
         </Card>
 
         <Card style={styles.section}>
@@ -202,6 +279,12 @@ const styles = StyleSheet.create({
   statNumber: { fontSize: 20, fontWeight: "700", fontFamily: "Inter_700Bold" },
   statLabel: { fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "center" },
   content: { padding: 16, gap: 12 },
+  wellnessCard: { padding: 0, overflow: "hidden" },
+  wellnessRow: { flexDirection: "row", gap: 8, paddingHorizontal: 12, paddingBottom: 14 },
+  wellnessItem: { flex: 1, padding: 12, alignItems: "center", gap: 4 },
+  wellnessEmoji: { fontSize: 26 },
+  wellnessLabel: { fontSize: 12, fontWeight: "600", fontFamily: "Inter_600SemiBold", textAlign: "center" },
+  wellnessSub: { fontSize: 10, fontFamily: "Inter_400Regular", textAlign: "center" },
   section: { padding: 0, overflow: "hidden" },
   sectionTitle: {
     fontSize: 12,
@@ -224,5 +307,8 @@ const styles = StyleSheet.create({
   menuIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   menuLabel: { fontSize: 15, fontFamily: "Inter_400Regular" },
   menuValue: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  darkModeInfo: { alignItems: "flex-end", gap: 2 },
+  darkModeValue: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  darkModeNote: { fontSize: 10, fontFamily: "Inter_400Regular" },
   version: { textAlign: "center", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 8 },
 });

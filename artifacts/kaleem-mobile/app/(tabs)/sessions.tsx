@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
+  Alert,
   Platform,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { Card, SectionTitle, Badge } from "@/components/UI";
+import { RatingModal } from "@/components/RatingModal";
 import { MOCK_SESSIONS, CONSULTANTS, type Session } from "@/data/mockData";
 
 const SESSION_TYPES: Record<string, { icon: keyof typeof Feather.glyphMap; label: string }> = {
@@ -27,7 +29,13 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: str
   cancelled: { label: "ملغاة", color: "#e53e3e", bgColor: "#fee2e2" },
 };
 
-function SessionCard({ session }: { session: Session }) {
+function SessionCard({
+  session,
+  onRate,
+}: {
+  session: Session;
+  onRate: (session: Session) => void;
+}) {
   const colors = useColors();
   const statusConf = STATUS_CONFIG[session.status];
   const typeConf = SESSION_TYPES[session.type];
@@ -83,16 +91,18 @@ function SessionCard({ session }: { session: Session }) {
           </TouchableOpacity>
         </View>
       )}
+
       {session.status === "completed" && (
         <View style={styles.actionRow}>
           <TouchableOpacity
-            style={[
-              styles.actionBtn,
-              {
-                backgroundColor: colors.primary,
-                flex: 1,
-              },
-            ]}
+            style={[styles.actionBtn, styles.rateBtn, { borderColor: "#d4a853" }]}
+            onPress={() => onRate(session)}
+          >
+            <Feather name="star" size={14} color="#d4a853" />
+            <Text style={[styles.actionBtnText, { color: "#d4a853" }]}>تقييم</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.actionBtn, { backgroundColor: colors.primary, flex: 2 }]}
             onPress={() =>
               router.push({
                 pathname: "/sessions/report/[id]",
@@ -101,7 +111,7 @@ function SessionCard({ session }: { session: Session }) {
             }
           >
             <Feather name="file-text" size={14} color="#fff" />
-            <Text style={[styles.actionBtnText, { color: "#fff" }]}>عرض تقرير الجلسة</Text>
+            <Text style={[styles.actionBtnText, { color: "#fff" }]}>عرض التقرير</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -113,10 +123,21 @@ export default function SessionsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<"upcoming" | "past">("upcoming");
+  const [ratingSession, setRatingSession] = useState<Session | null>(null);
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
   const upcomingSessions = MOCK_SESSIONS.filter((s) => s.status === "upcoming");
   const pastSessions = MOCK_SESSIONS.filter((s) => s.status !== "upcoming");
+
+  const handleRate = (session: Session) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setRatingSession(session);
+  };
+
+  const handleRatingSubmit = (rating: number, comment: string) => {
+    setRatingSession(null);
+    Alert.alert("شكراً على تقييمك!", `أعطيت ${rating} نجوم لجلستك مع ${ratingSession?.consultantName}.`);
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -174,7 +195,7 @@ export default function SessionsScreen() {
       >
         {activeTab === "upcoming" ? (
           upcomingSessions.length > 0 ? (
-            upcomingSessions.map((s) => <SessionCard key={s.id} session={s} />)
+            upcomingSessions.map((s) => <SessionCard key={s.id} session={s} onRate={handleRate} />)
           ) : (
             <View style={styles.empty}>
               <Feather name="calendar" size={48} color={colors.border} />
@@ -190,7 +211,7 @@ export default function SessionsScreen() {
           )
         ) : (
           pastSessions.length > 0 ? (
-            pastSessions.map((s) => <SessionCard key={s.id} session={s} />)
+            pastSessions.map((s) => <SessionCard key={s.id} session={s} onRate={handleRate} />)
           ) : (
             <View style={styles.empty}>
               <Feather name="clock" size={48} color={colors.border} />
@@ -199,6 +220,15 @@ export default function SessionsScreen() {
           )
         )}
       </ScrollView>
+
+      {ratingSession && (
+        <RatingModal
+          visible={!!ratingSession}
+          consultantName={ratingSession.consultantName}
+          onClose={() => setRatingSession(null)}
+          onSubmit={handleRatingSubmit}
+        />
+      )}
     </View>
   );
 }
@@ -261,6 +291,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cancelBtn: { backgroundColor: "transparent", borderWidth: 1.5 },
+  rateBtn: { backgroundColor: "transparent", borderWidth: 1.5 },
   actionBtnText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   empty: { alignItems: "center", paddingVertical: 60, gap: 12 },
   emptyTitle: { fontSize: 18, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
