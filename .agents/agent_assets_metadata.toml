@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "E1ulQmojlSCflbRKrEGYt"
+uri = "file://artifacts/kaleem-mobile/assets/images/icon.png"
+type = "image"
+title = "kaleem app icon"
+
+[[generated]]
+id = "bhWAtqh9UIs_cv8WhOZXn"
+uri = "file://artifacts/kaleem-mobile/assets/images/splash.png"
+type = "image"
+title = "kaleem splash background"

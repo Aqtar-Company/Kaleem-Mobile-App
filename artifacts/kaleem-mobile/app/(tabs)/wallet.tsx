@@ -1,0 +1,231 @@
+import { Feather } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from "expo-haptics";
+import React, { useState } from "react";
+import {
+  Alert,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "@/context/AuthContext";
+import { useColors } from "@/hooks/useColors";
+import { Card, SectionTitle } from "@/components/UI";
+import { WALLET_PACKAGES, type WalletPackage } from "@/data/mockData";
+
+function PackageCard({ pkg, onSelect }: { pkg: WalletPackage; onSelect: () => void }) {
+  const colors = useColors();
+  return (
+    <Card
+      style={[
+        styles.packageCard,
+        pkg.popular && { borderColor: colors.primary, borderWidth: 2 },
+      ]}
+      onPress={onSelect}
+    >
+      {pkg.popular && (
+        <View style={[styles.popularBadge, { backgroundColor: colors.primary }]}>
+          <Text style={styles.popularText}>الأكثر طلباً</Text>
+        </View>
+      )}
+      <View style={styles.packageHeader}>
+        <Text style={[styles.packagePrice, { color: colors.primary }]}>${pkg.price}</Text>
+        <Text style={[styles.packageTitle, { color: colors.foreground }]}>{pkg.title}</Text>
+      </View>
+      <Text style={[styles.walletAdded, { color: colors.mutedForeground }]}>يُضاف لمحفظتك</Text>
+
+      <View style={[styles.bonuses, { backgroundColor: colors.surfaceAlt, borderRadius: colors.radius - 4 }]}>
+        <Text style={[styles.bonusesTitle, { color: colors.mutedForeground }]}>هدايا مجانية مع الشحن</Text>
+        <View style={styles.bonusRow}>
+          <Feather name="check-circle" size={14} color={colors.primary} />
+          <Text style={[styles.bonusText, { color: colors.foreground }]}>
+            {pkg.bonus.freeConsultations} استشارة كتابية مجانية
+          </Text>
+        </View>
+        <View style={styles.bonusRow}>
+          <Feather name="check-circle" size={14} color={colors.primary} />
+          <Text style={[styles.bonusText, { color: colors.foreground }]}>
+            كليم AI — {pkg.bonus.aiMessages} رسالة مجانية
+          </Text>
+        </View>
+        {pkg.bonus.hasFollowUp && (
+          <View style={styles.bonusRow}>
+            <Feather name="check-circle" size={14} color={colors.accent} />
+            <Text style={[styles.bonusText, { color: colors.foreground }]}>شات ممتد للمتابعة</Text>
+          </View>
+        )}
+      </View>
+
+      <TouchableOpacity
+        style={[styles.chargeNowBtn, { backgroundColor: pkg.popular ? colors.primary : colors.secondary, borderRadius: colors.radius - 2 }]}
+        onPress={onSelect}
+      >
+        <Text style={[styles.chargeNowText, { color: pkg.popular ? "#fff" : colors.primary }]}>اشحن الآن</Text>
+      </TouchableOpacity>
+    </Card>
+  );
+}
+
+const TRANSACTIONS = [
+  { id: "t1", type: "credit", amount: 75, label: "شحن محفظة - باقة متوسطة", date: "28 مارس 2026" },
+  { id: "t2", type: "debit", amount: 120, label: "جلسة مع أ. سارة القحطاني", date: "28 مارس 2026" },
+  { id: "t3", type: "debit", amount: 130, label: "جلسة مع أ. فاطمة العتيبي", date: "15 مارس 2026" },
+  { id: "t4", type: "credit", amount: 150, label: "شحن محفظة - باقة متقدمة", date: "10 مارس 2026" },
+];
+
+export default function WalletScreen() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { user, updateUser } = useAuth();
+  const topPadding = Platform.OS === "web" ? 67 : insets.top;
+
+  const handleCharge = (pkg: WalletPackage) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Alert.alert(
+      "تأكيد الشحن",
+      `هل تريد شحن ${pkg.price}$ لمحفظتك؟\n\nهدايا مجانية:\n• ${pkg.bonus.freeConsultations} استشارة كتابية\n• ${pkg.bonus.aiMessages} رسالة كليم AI`,
+      [
+        { text: "إلغاء", style: "cancel" },
+        {
+          text: "شحن الآن",
+          onPress: () => {
+            updateUser({
+              walletBalance: (user?.walletBalance || 0) + pkg.price,
+              aiMessages: (user?.aiMessages || 0) + pkg.bonus.aiMessages,
+              aiMessagesTotal: (user?.aiMessagesTotal || 0) + pkg.bonus.aiMessages,
+            });
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            Alert.alert("تم الشحن", `تمت إضافة $${pkg.price} لمحفظتك بنجاح!`);
+          },
+        },
+      ]
+    );
+  };
+
+  return (
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
+    >
+      <LinearGradient
+        colors={["#1a7a52", "#0f5c3a"]}
+        style={[styles.balanceCard, { paddingTop: topPadding + 20 }]}
+      >
+        <Text style={styles.balanceLabel}>رصيد محفظتك</Text>
+        <Text style={styles.balanceAmount}>${user?.walletBalance || 0}</Text>
+        <Text style={styles.balanceNote}>الرصيد لا ينتهي — استخدمه في أي وقت</Text>
+
+        <View style={styles.aiStats}>
+          <View style={[styles.statBox, { backgroundColor: "rgba(255,255,255,0.15)" }]}>
+            <Feather name="message-circle" size={20} color="#fff" />
+            <Text style={styles.statValue}>{user?.aiMessages || 0}</Text>
+            <Text style={styles.statLabel}>رسائل AI متبقية</Text>
+          </View>
+          <View style={[styles.statBox, { backgroundColor: "rgba(255,255,255,0.15)" }]}>
+            <Feather name="calendar" size={20} color="#fff" />
+            <Text style={styles.statValue}>2</Text>
+            <Text style={styles.statLabel}>جلسات محجوزة</Text>
+          </View>
+        </View>
+      </LinearGradient>
+
+      <View style={styles.content}>
+        <SectionTitle title="اشحن محفظتك" />
+        <Text style={[styles.packagesNote, { color: colors.mutedForeground }]}>
+          اشحن مرة واحدة واحجز مع أي مستشار تختاره
+        </Text>
+        {WALLET_PACKAGES.map((pkg) => (
+          <PackageCard key={pkg.id} pkg={pkg} onSelect={() => handleCharge(pkg)} />
+        ))}
+
+        <SectionTitle title="المعاملات الأخيرة" />
+        {TRANSACTIONS.map((tx) => (
+          <View
+            key={tx.id}
+            style={[styles.txRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius - 4 }]}
+          >
+            <View style={[styles.txIcon, { backgroundColor: tx.type === "credit" ? "#e8f5ef" : "#fee2e2" }]}>
+              <Feather
+                name={tx.type === "credit" ? "arrow-down-left" : "arrow-up-right"}
+                size={16}
+                color={tx.type === "credit" ? "#1a7a52" : "#e53e3e"}
+              />
+            </View>
+            <View style={styles.txInfo}>
+              <Text style={[styles.txLabel, { color: colors.foreground }]}>{tx.label}</Text>
+              <Text style={[styles.txDate, { color: colors.mutedForeground }]}>{tx.date}</Text>
+            </View>
+            <Text style={[styles.txAmount, { color: tx.type === "credit" ? "#1a7a52" : "#e53e3e" }]}>
+              {tx.type === "credit" ? "+" : "-"}${tx.amount}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  balanceCard: {
+    paddingHorizontal: 24,
+    paddingBottom: 32,
+    alignItems: "center",
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+  balanceLabel: { color: "rgba(255,255,255,0.8)", fontSize: 14, fontFamily: "Inter_400Regular", marginBottom: 6 },
+  balanceAmount: { color: "#fff", fontSize: 48, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  balanceNote: { color: "rgba(255,255,255,0.7)", fontSize: 12, fontFamily: "Inter_400Regular", marginBottom: 24 },
+  aiStats: { flexDirection: "row", gap: 16 },
+  statBox: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    gap: 4,
+  },
+  statValue: { color: "#fff", fontSize: 22, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  statLabel: { color: "rgba(255,255,255,0.8)", fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "center" },
+  content: { padding: 20 },
+  packagesNote: { fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "right", marginBottom: 16, marginTop: -8 },
+  packageCard: { marginBottom: 16, padding: 18, position: "relative", overflow: "visible" },
+  popularBadge: {
+    position: "absolute",
+    top: -10,
+    left: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  popularText: { color: "#fff", fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  packageHeader: { alignItems: "flex-end", marginBottom: 4 },
+  packageTitle: { fontSize: 18, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  packagePrice: { fontSize: 36, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  walletAdded: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "right", marginBottom: 14 },
+  bonuses: { padding: 12, marginBottom: 14, gap: 8 },
+  bonusesTitle: { fontSize: 12, fontFamily: "Inter_500Medium", textAlign: "right", marginBottom: 6 },
+  bonusRow: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "flex-end" },
+  bonusText: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  chargeNowBtn: { paddingVertical: 13, alignItems: "center" },
+  chargeNowText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  txRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    gap: 12,
+  },
+  txIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  txInfo: { flex: 1, alignItems: "flex-end" },
+  txLabel: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  txDate: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  txAmount: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
+});
