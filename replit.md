@@ -94,3 +94,41 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+
+### `artifacts/kaleem-mobile` (`@workspace/kaleem-mobile`)
+
+Full Expo/React Native mobile app for **كليم** (Kaleem) — an Islamic mental health counseling platform in Arabic.
+
+**Tech**: Expo Router v6, React Native, TypeScript, full RTL Arabic UI (`I18nManager.forceRTL(true)`)
+
+**Tabs** (right → left in RTL):
+1. `index.tsx` — كليم AI chat (main/home screen, default tab)
+2. `home.tsx` — الرئيسية (services, consultants, wallet card, quick actions)
+3. `sessions.tsx` — جلساتي (upcoming/past sessions, rating modal)
+4. `wallet.tsx` — المحفظة (balance, packages, transactions)
+5. `profile.tsx` — حسابي (user info, settings, wellness)
+
+**Context Providers** (in `context/`):
+- `AuthContext` — user auth, login/logout/register
+- `NotificationsContext` — notifications list, unread count, markAsRead/markAllAsRead (persisted via AsyncStorage key `kaleem_notif_read`)
+- `FavoritesContext` — consultant favorites (AsyncStorage: `kaleem_favorites`)
+- `MoodContext` — mood entries (AsyncStorage: `kaleem_moods`)
+- `JournalContext` — journal entries (AsyncStorage: `kaleem_journal`)
+- `ChatContext` — AI chat messages
+
+**Key Screens** (in `app/`):
+- `auth/login`, `auth/register` — auth screens
+- `onboarding` — first-run onboarding
+- `notifications` — interactive notifications with badge count
+- `consultants/index`, `consultants/[id]` — consultants list + detail
+- `consultations/index`, `consultations/[id]` — written consultations
+- `sessions/report/[id]` — session reports
+- `mood/index` — mood tracker
+- `journal/index`, `journal/[id]` — journal
+- `schedule` — calendar view
+- `emergency` — emergency center
+- `services/[id]` — service detail
+
+**RTL**: All text inputs have `textAlign: "right"`, chat bubbles flow correctly, tab bar ordered RTL, `direction: "rtl"` on root GestureHandlerRootView.
+
+**AsyncStorage keys**: `kaleem_onboarded`, `kaleem_favorites`, `kaleem_moods`, `kaleem_journal`, `kaleem_notif_read`

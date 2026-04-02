@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 22, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  headerTitle: { fontSize: 22, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "right" },
   bookBtn: {
     flexDirection: "row",
     alignItems: "center",

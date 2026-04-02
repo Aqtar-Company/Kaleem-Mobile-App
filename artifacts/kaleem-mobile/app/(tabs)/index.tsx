@@ -1,367 +1,269 @@
 import { Feather } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React from "react";
+import React, { useRef, useState } from "react";
 import {
+  FlatList,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/AuthContext";
-import { useMood } from "@/context/MoodContext";
+import { useChat } from "@/context/ChatContext";
+import { useNotifications } from "@/context/NotificationsContext";
 import { useColors } from "@/hooks/useColors";
-import { Card, SectionTitle, Badge } from "@/components/UI";
-import { SERVICES, CONSULTANTS, type Service } from "@/data/mockData";
 
-const MOOD_EMOJIS = ["😢", "😟", "😐", "🙂", "😊"];
-
-function ServiceCard({ service, onPress }: { service: Service; onPress: () => void }) {
+function TypingIndicator() {
   const colors = useColors();
-  const iconMap: Record<string, keyof typeof Feather.glyphMap> = {
-    "heart-pulse": "heart",
-    "users": "users",
-    "user-check": "user-check",
-    "home": "home",
-  };
   return (
-    <TouchableOpacity
-      style={[styles.serviceCard, { backgroundColor: service.bgColor, borderRadius: colors.radius * 1.2, borderColor: service.color + "30" }]}
-      onPress={onPress}
-      activeOpacity={0.8}
-    >
-      <View style={[styles.serviceIcon, { backgroundColor: service.color }]}>
-        <Feather name={iconMap[service.icon] || "circle"} size={20} color="#fff" />
+    <View style={[styles.bubbleContainer, styles.assistantContainer]}>
+      <View style={[styles.avatarSmall, { backgroundColor: colors.primary }]}>
+        <Feather name="cpu" size={12} color="#fff" />
       </View>
-      <Text style={[styles.serviceTitle, { color: service.color }]}>{service.title}</Text>
-      <Text style={[styles.serviceSubtitle, { color: colors.mutedForeground }]}>{service.subtitle}</Text>
-      <View style={[styles.serviceArrow, { backgroundColor: service.color + "20" }]}>
-        <Feather name="arrow-left" size={14} color={service.color} />
+      <View style={[styles.typingBubble, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Text style={[styles.typingText, { color: colors.mutedForeground }]}>يكتب...</Text>
       </View>
-    </TouchableOpacity>
-  );
-}
-
-export default function HomeScreen() {
-  const colors = useColors();
-  const insets = useSafeAreaInsets();
-  const { user } = useAuth();
-  const { todayEntry } = useMood();
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
-  const availableConsultants = CONSULTANTS.filter((c) => c.available).slice(0, 3);
-
-  const handleServicePress = (serviceId: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push({ pathname: "/services/[id]", params: { id: serviceId } });
-  };
-
-  return (
-    <View style={[styles.wrapper, { backgroundColor: colors.background }]}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
-      >
-        <LinearGradient
-          colors={["#1a7a52", "#0f5c3a"]}
-          style={[styles.headerGradient, { paddingTop: topPadding + 16 }]}
-        >
-          <View style={styles.headerTop}>
-            <View style={styles.headerActions}>
-              <TouchableOpacity
-                style={styles.notifBtn}
-                onPress={() => router.push("/notifications")}
-              >
-                <Feather name="bell" size={22} color="#fff" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.notifBtn}
-                onPress={() => router.push("/schedule")}
-              >
-                <Feather name="calendar" size={22} color="#fff" />
-              </TouchableOpacity>
-            </View>
-            <View>
-              <Text style={styles.greeting}>أهلاً،</Text>
-              <Text style={styles.userName}>{user?.name || "ضيف"}</Text>
-            </View>
-          </View>
-
-          <View style={[styles.walletCard, { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: colors.radius }]}>
-            <View style={styles.walletRow}>
-              <TouchableOpacity
-                style={[styles.chargeBtn, { backgroundColor: "#d4a853" }]}
-                onPress={() => router.push("/(tabs)/wallet")}
-              >
-                <Feather name="plus" size={14} color="#fff" />
-                <Text style={styles.chargeBtnText}>شحن</Text>
-              </TouchableOpacity>
-              <View>
-                <Text style={styles.walletLabel}>رصيد محفظتك</Text>
-                <Text style={styles.walletBalance}>${user?.walletBalance || 0}</Text>
-              </View>
-            </View>
-            <View style={[styles.divider, { backgroundColor: "rgba(255,255,255,0.2)" }]} />
-            <View style={styles.aiRow}>
-              <Feather name="message-circle" size={16} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.aiLabel}>رسائل كليم AI المتبقية: {user?.aiMessages || 0}</Text>
-            </View>
-          </View>
-        </LinearGradient>
-
-        <View style={styles.content}>
-          {/* Quick Actions Row */}
-          <View style={styles.quickRow}>
-            {/* Mood Widget */}
-            <TouchableOpacity
-              style={[styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
-              onPress={() => router.push("/mood")}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.quickEmoji}>
-                {todayEntry ? MOOD_EMOJIS[todayEntry.mood - 1] : "🌱"}
-              </Text>
-              <Text style={[styles.quickTitle, { color: colors.foreground }]}>
-                {todayEntry ? "مزاج اليوم" : "سجّل مزاجك"}
-              </Text>
-              <Text style={[styles.quickSub, { color: colors.mutedForeground }]}>
-                {todayEntry ? "تم التسجيل ✓" : "لم تسجل بعد"}
-              </Text>
-            </TouchableOpacity>
-
-            {/* Journal Widget */}
-            <TouchableOpacity
-              style={[styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
-              onPress={() => router.push("/journal")}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.quickEmoji}>📓</Text>
-              <Text style={[styles.quickTitle, { color: colors.foreground }]}>اليوميات</Text>
-              <Text style={[styles.quickSub, { color: colors.mutedForeground }]}>سجّل أفكارك</Text>
-            </TouchableOpacity>
-
-            {/* Schedule Widget */}
-            <TouchableOpacity
-              style={[styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
-              onPress={() => router.push("/schedule")}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.quickEmoji}>📅</Text>
-              <Text style={[styles.quickTitle, { color: colors.foreground }]}>الجدول</Text>
-              <Text style={[styles.quickSub, { color: colors.mutedForeground }]}>مواعيدك</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* AI Chat Prompt */}
-          <TouchableOpacity
-            style={[styles.aiPrompt, { backgroundColor: colors.card, borderRadius: colors.radius, borderColor: colors.primary + "30" }]}
-            onPress={() => router.push("/(tabs)/chat")}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.aiIcon, { backgroundColor: colors.primary }]}>
-              <Feather name="cpu" size={18} color="#fff" />
-            </View>
-            <View style={styles.aiPromptText}>
-              <Text style={[styles.aiPromptTitle, { color: colors.foreground }]}>كليم AI</Text>
-              <Text style={[styles.aiPromptSub, { color: colors.mutedForeground }]}>كيف يمكنني مساعدتك اليوم؟</Text>
-            </View>
-            <Feather name="arrow-left" size={20} color={colors.primary} />
-          </TouchableOpacity>
-
-          <SectionTitle title="خدماتنا" />
-          <View style={styles.servicesGrid}>
-            {SERVICES.map((service) => (
-              <ServiceCard key={service.id} service={service} onPress={() => handleServicePress(service.id)} />
-            ))}
-          </View>
-
-          <SectionTitle
-            title="مستشارون متاحون"
-            action="عرض الكل"
-            onAction={() => router.push("/consultants")}
-          />
-          {availableConsultants.map((consultant) => (
-            <Card
-              key={consultant.id}
-              style={styles.consultantCard}
-              onPress={() => router.push({ pathname: "/consultants/[id]", params: { id: consultant.id } })}
-            >
-              <View style={styles.consultantRow}>
-                <View style={[styles.consultantAvatar, { backgroundColor: colors.primary }]}>
-                  <Text style={styles.consultantInitial}>{consultant.name.charAt(0)}</Text>
-                </View>
-                <View style={styles.consultantInfo}>
-                  <Text style={[styles.consultantName, { color: colors.foreground }]}>{consultant.name}</Text>
-                  <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>{consultant.title}</Text>
-                  <View style={styles.consultantMeta}>
-                    <View style={styles.ratingRow}>
-                      <Feather name="star" size={12} color="#d4a853" />
-                      <Text style={[styles.rating, { color: colors.mutedForeground }]}>{consultant.rating}</Text>
-                    </View>
-                    <Text style={[styles.sessions, { color: colors.mutedForeground }]}>{consultant.sessions} جلسة</Text>
-                  </View>
-                </View>
-                <View style={styles.consultantRight}>
-                  <Text style={[styles.price, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
-                  <Text style={[styles.perSession, { color: colors.mutedForeground }]}>/ جلسة</Text>
-                  <Badge label="متاح" color="#1a7a52" bgColor="#e8f5ef" />
-                </View>
-              </View>
-            </Card>
-          ))}
-        </View>
-      </ScrollView>
-
-      {/* Emergency FAB */}
-      <TouchableOpacity
-        style={[styles.emergencyFab]}
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-          router.push("/emergency");
-        }}
-        activeOpacity={0.85}
-      >
-        <Feather name="alert-circle" size={20} color="#fff" />
-        <Text style={styles.emergencyFabText}>طوارئ</Text>
-      </TouchableOpacity>
     </View>
   );
 }
 
+export default function ChatScreen() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { messages, isTyping, sendMessage, clearChat } = useChat();
+  const { user } = useAuth();
+  const { unreadCount } = useNotifications();
+  const [input, setInput] = useState("");
+  const flatListRef = useRef<FlatList>(null);
+  const topPadding = Platform.OS === "web" ? 67 : insets.top;
+  const bottomPadding = Platform.OS === "web" ? 34 : 0;
+
+  const handleSend = async () => {
+    if (!input.trim() || isTyping) return;
+    const text = input.trim();
+    setInput("");
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await sendMessage(text);
+  };
+
+  const renderMessage = ({ item }: { item: (typeof messages)[0] }) => {
+    const isUser = item.role === "user";
+    return (
+      <View style={[styles.bubbleContainer, isUser ? styles.userContainer : styles.assistantContainer]}>
+        {!isUser && (
+          <View style={[styles.avatarSmall, { backgroundColor: colors.primary }]}>
+            <Feather name="cpu" size={12} color="#fff" />
+          </View>
+        )}
+        <View
+          style={[
+            styles.bubble,
+            isUser
+              ? [styles.userBubble, { backgroundColor: colors.primary }]
+              : [styles.assistantBubble, { backgroundColor: colors.card, borderColor: colors.border }],
+          ]}
+        >
+          <Text style={[styles.bubbleText, { color: isUser ? "#fff" : colors.foreground }]}>{item.content}</Text>
+        </View>
+        {isUser && (
+          <View style={[styles.avatarSmall, { backgroundColor: colors.accent }]}>
+            <Feather name="user" size={12} color="#fff" />
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  const SUGGESTIONS = ["أشعر بالقلق", "أحتاج للمساعدة", "كيف أتحكم في مشاعري؟", "حجز جلسة"];
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior="padding"
+      keyboardVerticalOffset={0}
+    >
+      <View style={[styles.header, { paddingTop: topPadding + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+        <View style={styles.headerRight}>
+          <View style={[styles.aiHeaderIcon, { backgroundColor: colors.primary }]}>
+            <Feather name="cpu" size={16} color="#fff" />
+          </View>
+          <View>
+            <Text style={[styles.headerTitle, { color: colors.foreground }]}>كليم AI</Text>
+            <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>مرحباً، {user?.name?.split(" ")[0] || "ضيف"}</Text>
+          </View>
+        </View>
+        <View style={styles.headerLeft}>
+          <TouchableOpacity
+            style={styles.headerBtn}
+            onPress={() => router.push("/notifications")}
+          >
+            <Feather name="bell" size={22} color={colors.foreground} />
+            {unreadCount > 0 && (
+              <View style={[styles.badge, { backgroundColor: "#e53e3e" }]}>
+                <Text style={styles.badgeText}>{unreadCount > 9 ? "9+" : unreadCount}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity onPress={clearChat} style={styles.headerBtn}>
+            <Feather name="trash-2" size={20} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <FlatList
+        ref={flatListRef}
+        data={[...messages].reverse()}
+        keyExtractor={(item) => item.id}
+        inverted
+        renderItem={renderMessage}
+        contentContainerStyle={[styles.messagesList, { paddingBottom: 12 }]}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={isTyping ? <TypingIndicator /> : null}
+        keyboardShouldPersistTaps="handled"
+        scrollEnabled
+      />
+
+      {messages.length <= 1 && (
+        <View style={styles.suggestions}>
+          <Text style={[styles.suggestionsLabel, { color: colors.mutedForeground }]}>اقتراحات:</Text>
+          <View style={styles.suggestionsRow}>
+            {SUGGESTIONS.map((s) => (
+              <TouchableOpacity
+                key={s}
+                style={[styles.suggestionChip, { backgroundColor: colors.secondary, borderColor: colors.primary + "30", borderRadius: colors.radius }]}
+                onPress={() => { setInput(s); }}
+              >
+                <Text style={[styles.suggestionText, { color: colors.primary }]}>{s}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
+
+      <View
+        style={[
+          styles.inputBar,
+          {
+            backgroundColor: colors.card,
+            borderTopColor: colors.border,
+            paddingBottom: bottomPadding + (Platform.OS !== "web" ? insets.bottom + 4 : 0),
+          },
+        ]}
+      >
+        <TextInput
+          style={[styles.input, { backgroundColor: colors.background, borderColor: colors.border, color: colors.foreground, borderRadius: colors.radius }]}
+          value={input}
+          onChangeText={setInput}
+          placeholder="اكتب رسالتك..."
+          placeholderTextColor={colors.mutedForeground}
+          multiline
+          maxLength={500}
+          textAlign="right"
+          onSubmitEditing={handleSend}
+        />
+        <TouchableOpacity
+          style={[styles.sendBtn, { backgroundColor: input.trim() ? colors.primary : colors.muted }]}
+          onPress={handleSend}
+          disabled={!input.trim() || isTyping}
+        >
+          <Feather name="send" size={18} color={input.trim() ? "#fff" : colors.mutedForeground} style={{ transform: [{ scaleX: -1 }] }} />
+        </TouchableOpacity>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
 const styles = StyleSheet.create({
-  wrapper: { flex: 1 },
-  headerGradient: {
-    paddingHorizontal: 20,
-    paddingBottom: 28,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-  },
-  headerTop: {
+  container: { flex: 1 },
+  header: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
   },
-  headerActions: { flexDirection: "row", gap: 8 },
-  notifBtn: {
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  headerLeft: { flexDirection: "row", alignItems: "center", gap: 4 },
+  headerBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  badge: {
+    position: "absolute",
+    top: 4,
+    left: 4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 4,
+  },
+  badgeText: { color: "#fff", fontSize: 10, fontFamily: "Inter_700Bold" },
+  aiHeaderIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
   },
-  greeting: { color: "rgba(255,255,255,0.8)", fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "right" },
-  userName: { color: "#fff", fontSize: 20, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "right" },
-  walletCard: { padding: 16 },
-  walletRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  walletLabel: { color: "rgba(255,255,255,0.8)", fontSize: 13, textAlign: "right", fontFamily: "Inter_400Regular" },
-  walletBalance: { color: "#fff", fontSize: 28, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "right" },
-  chargeBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    gap: 4,
-  },
-  chargeBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  divider: { height: 1, marginVertical: 12 },
-  aiRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  aiLabel: { color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: "Inter_400Regular" },
-  content: { padding: 20 },
-  quickRow: { flexDirection: "row", gap: 10, marginBottom: 20 },
-  quickCard: { flex: 1, padding: 12, borderWidth: 1, alignItems: "center", gap: 4 },
-  quickEmoji: { fontSize: 26, marginBottom: 2 },
-  quickTitle: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "center" },
-  quickSub: { fontSize: 10, fontFamily: "Inter_400Regular", textAlign: "center" },
-  aiPrompt: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    marginBottom: 24,
-    borderWidth: 1,
-    gap: 12,
-  },
-  aiIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  aiPromptText: { flex: 1, alignItems: "flex-end" },
-  aiPromptTitle: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  aiPromptSub: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  servicesGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    marginBottom: 28,
-  },
-  serviceCard: {
-    width: "47%",
-    padding: 16,
-    borderWidth: 1,
-    alignItems: "flex-end",
-  },
-  serviceIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10,
-  },
-  serviceTitle: { fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "right" },
-  serviceSubtitle: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "right", marginTop: 2, lineHeight: 17 },
-  serviceArrow: {
+  headerTitle: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "right" },
+  headerSubtitle: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "right" },
+  messagesList: { paddingHorizontal: 16, paddingTop: 12 },
+  bubbleContainer: { flexDirection: "row", marginBottom: 12, alignItems: "flex-end", gap: 8 },
+  userContainer: { justifyContent: "flex-start" },
+  assistantContainer: { justifyContent: "flex-end" },
+  avatarSmall: {
     width: 28,
     height: 28,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 10,
+    flexShrink: 0,
   },
-  consultantCard: { marginBottom: 12, padding: 14 },
-  consultantRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  consultantAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  bubble: { maxWidth: "75%", paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
+  userBubble: { borderBottomLeftRadius: 4 },
+  assistantBubble: { borderWidth: 1, borderBottomRightRadius: 4 },
+  bubbleText: { fontSize: 15, fontFamily: "Inter_400Regular", lineHeight: 22, textAlign: "right" },
+  typingBubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, borderWidth: 1 },
+  typingText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  suggestions: { paddingHorizontal: 16, paddingBottom: 12 },
+  suggestionsLabel: { fontSize: 12, fontFamily: "Inter_400Regular", marginBottom: 8, textAlign: "right" },
+  suggestionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" },
+  suggestionChip: { paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1 },
+  suggestionText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  inputBar: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    gap: 8,
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 15,
+    fontFamily: "Inter_400Regular",
+    maxHeight: 100,
+    textAlign: "right",
+  },
+  sendBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
   },
-  consultantInitial: { color: "#fff", fontSize: 18, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  consultantInfo: { flex: 1, alignItems: "flex-end" },
-  consultantName: { fontSize: 15, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  consultantTitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
-  consultantMeta: { flexDirection: "row", gap: 10, marginTop: 4 },
-  ratingRow: { flexDirection: "row", alignItems: "center", gap: 3 },
-  rating: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  sessions: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  consultantRight: { alignItems: "center", gap: 4 },
-  price: { fontSize: 18, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  perSession: { fontSize: 11, fontFamily: "Inter_400Regular" },
-  emergencyFab: {
-    position: "absolute",
-    bottom: 90,
-    left: 20,
-    backgroundColor: "#e53e3e",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 28,
-    gap: 7,
-    shadowColor: "#e53e3e",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  emergencyFabText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
 });

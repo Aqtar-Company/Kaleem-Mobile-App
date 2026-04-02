@@ -25,6 +25,7 @@ import { ChatProvider } from "@/context/ChatContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { MoodProvider } from "@/context/MoodContext";
 import { JournalProvider } from "@/context/JournalContext";
+import { NotificationsProvider } from "@/context/NotificationsContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -77,15 +78,17 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1, direction: "rtl" }}>
             <KeyboardProvider>
               <AuthProvider>
-                <FavoritesProvider>
-                  <MoodProvider>
-                    <JournalProvider>
-                      <ChatProvider>
-                        <RootLayoutNav />
-                      </ChatProvider>
-                    </JournalProvider>
-                  </MoodProvider>
-                </FavoritesProvider>
+                <NotificationsProvider>
+                  <FavoritesProvider>
+                    <MoodProvider>
+                      <JournalProvider>
+                        <ChatProvider>
+                          <RootLayoutNav />
+                        </ChatProvider>
+                      </JournalProvider>
+                    </MoodProvider>
+                  </FavoritesProvider>
+                </NotificationsProvider>
               </AuthProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>

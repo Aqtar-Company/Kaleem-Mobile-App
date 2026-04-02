@@ -179,7 +179,7 @@ export default function EmergencyScreen() {
           ))}
           <TouchableOpacity
             style={[styles.chatBtn, { backgroundColor: colors.primary, borderRadius: colors.radius - 4 }]}
-            onPress={() => router.push("/(tabs)/chat")}
+            onPress={() => router.push("/(tabs)")}
           >
             <Feather name="message-circle" size={16} color="#fff" />
             <Text style={styles.chatBtnText}>تحدث مع كليم AI</Text>

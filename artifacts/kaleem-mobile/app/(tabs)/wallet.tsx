@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   popularBadge: {
     position: "absolute",
     top: -10,
-    left: 20,
+    right: 20,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
