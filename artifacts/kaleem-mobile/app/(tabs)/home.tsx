@@ -69,7 +69,7 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
       >
         <LinearGradient
-          colors={["#0071A8", "#003E6B"]}
+          colors={["#007A68", "#004D40"]}
           style={[styles.headerGradient, { paddingTop: topPadding + 16 }]}
         >
           <View style={styles.headerTop}>
@@ -210,7 +210,7 @@ export default function HomeScreen() {
                 <View style={styles.consultantRight}>
                   <Text style={[styles.price, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
                   <Text style={[styles.perSession, { color: colors.mutedForeground }]}>/ جلسة</Text>
-                  <Badge label="متاح" color="#0071A8" bgColor="#E1F0F7" />
+                  <Badge label="متاح" color="#007A68" bgColor="#E0F4EF" />
                 </View>
               </View>
             </Card>

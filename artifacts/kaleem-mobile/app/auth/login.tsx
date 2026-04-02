@@ -47,7 +47,7 @@ export default function LoginScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={["#0071A8", "#003E6B"]}
+        colors={["#007A68", "#004D40"]}
         style={[styles.header, { paddingTop: insets.top + 36 }]}
       >
         <View style={styles.logoContainer}>

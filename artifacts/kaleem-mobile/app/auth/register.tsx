@@ -67,7 +67,7 @@ export default function RegisterScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={["#0071A8", "#003E6B"]}
+        colors={["#007A68", "#004D40"]}
         style={[styles.header, { paddingTop: insets.top + 20 }]}
       >
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>

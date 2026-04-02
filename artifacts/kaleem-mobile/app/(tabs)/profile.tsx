@@ -42,17 +42,17 @@ function MenuItem({
   const colors = useColors();
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
-      <View style={styles.menuLeft}>
-        {right ?? (
-          showArrow && <Feather name="chevron-left" size={18} color={colors.mutedForeground} />
-        )}
-        {value && <Text style={[styles.menuValue, { color: colors.mutedForeground }]}>{value}</Text>}
-      </View>
       <View style={styles.menuRight}>
-        <Text style={[styles.menuLabel, { color: color || colors.foreground }]}>{label}</Text>
         <View style={[styles.menuIcon, { backgroundColor: (color || colors.primary) + "18" }]}>
           <Feather name={icon} size={18} color={color || colors.primary} />
         </View>
+        <Text style={[styles.menuLabel, { color: color || colors.foreground }]}>{label}</Text>
+      </View>
+      <View style={styles.menuLeft}>
+        {value && <Text style={[styles.menuValue, { color: colors.mutedForeground }]}>{value}</Text>}
+        {right ?? (
+          showArrow && <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+        )}
       </View>
     </TouchableOpacity>
   );

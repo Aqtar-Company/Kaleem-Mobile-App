@@ -202,8 +202,8 @@ export default function ScheduleScreen() {
                   <Text style={[styles.eventDate, { color: colors.mutedForeground }]}>{session.date} • {session.time}</Text>
                 </View>
               </View>
-              <View style={[styles.statusBadge, { backgroundColor: "#E1F0F7" }]}>
-                <Text style={{ fontSize: 12, color: "#0071A8", fontFamily: "Inter_500Medium" }}>قادمة</Text>
+              <View style={[styles.statusBadge, { backgroundColor: "#E0F4EF" }]}>
+                <Text style={{ fontSize: 12, color: "#007A68", fontFamily: "Inter_500Medium" }}>قادمة</Text>
               </View>
             </View>
           ))}

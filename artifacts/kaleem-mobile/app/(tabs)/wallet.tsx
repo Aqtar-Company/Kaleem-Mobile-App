@@ -114,7 +114,7 @@ export default function WalletScreen() {
       contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
     >
       <LinearGradient
-        colors={["#0071A8", "#003E6B"]}
+        colors={["#007A68", "#004D40"]}
         style={[styles.balanceCard, { paddingTop: topPadding + 20 }]}
       >
         <Text style={styles.balanceLabel}>رصيد محفظتك</Text>
@@ -150,20 +150,20 @@ export default function WalletScreen() {
             key={tx.id}
             style={[styles.txRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius - 4 }]}
           >
-            <View style={[styles.txIcon, { backgroundColor: tx.type === "credit" ? "#E1F0F7" : "#fee2e2" }]}>
-              <Ionicons
-                name={tx.type === "credit" ? "arrow-down" : "arrow-up"}
-                size={16}
-                color={tx.type === "credit" ? "#0071A8" : "#e53e3e"}
-              />
-            </View>
+            <Text style={[styles.txAmount, { color: tx.type === "credit" ? "#007A68" : "#e53e3e" }]}>
+              {tx.type === "credit" ? "+" : "-"}${tx.amount}
+            </Text>
             <View style={styles.txInfo}>
               <Text style={[styles.txLabel, { color: colors.foreground }]}>{tx.label}</Text>
               <Text style={[styles.txDate, { color: colors.mutedForeground }]}>{tx.date}</Text>
             </View>
-            <Text style={[styles.txAmount, { color: tx.type === "credit" ? "#0071A8" : "#e53e3e" }]}>
-              {tx.type === "credit" ? "+" : "-"}${tx.amount}
-            </Text>
+            <View style={[styles.txIcon, { backgroundColor: tx.type === "credit" ? "#E0F4EF" : "#fee2e2" }]}>
+              <Ionicons
+                name={tx.type === "credit" ? "arrow-down" : "arrow-up"}
+                size={16}
+                color={tx.type === "credit" ? "#007A68" : "#e53e3e"}
+              />
+            </View>
           </View>
         ))}
       </View>
@@ -206,13 +206,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   popularText: { color: "#fff", fontSize: 12, fontFamily: "Inter_600SemiBold" },
-  packageHeader: { alignItems: "flex-end", marginBottom: 4 },
+  packageHeader: { alignItems: "flex-start", marginBottom: 4 },
   packageTitle: { fontSize: 18, fontWeight: "700", fontFamily: "Inter_700Bold" },
   packagePrice: { fontSize: 36, fontWeight: "700", fontFamily: "Inter_700Bold" },
   walletAdded: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "right", marginBottom: 14 },
   bonuses: { padding: 12, marginBottom: 14, gap: 8 },
   bonusesTitle: { fontSize: 12, fontFamily: "Inter_500Medium", textAlign: "right", marginBottom: 6 },
-  bonusRow: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "flex-end" },
+  bonusRow: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "flex-start" },
   bonusText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   chargeNowBtn: { paddingVertical: 13, alignItems: "center" },
   chargeNowText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   txIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  txInfo: { flex: 1, alignItems: "flex-end" },
+  txInfo: { flex: 1, alignItems: "flex-start" },
   txLabel: { fontSize: 14, fontFamily: "Inter_500Medium" },
   txDate: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   txAmount: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },

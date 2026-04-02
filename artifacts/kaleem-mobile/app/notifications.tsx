@@ -7,10 +7,10 @@ import { useColors } from "@/hooks/useColors";
 import { useNotifications } from "@/context/NotificationsContext";
 
 const CATEGORY_COLORS: Record<string, string> = {
-  session: "#0071A8",
+  session: "#007A68",
   ai: "#6366f1",
   wallet: "#d4a853",
-  system: "#4A7A96",
+  system: "#5A8078",
 };
 
 export default function NotificationsScreen() {
@@ -68,15 +68,15 @@ export default function NotificationsScreen() {
                 onPress={() => markAsRead(notif.id)}
                 activeOpacity={0.75}
               >
-                <Text style={[styles.notifTime, { color: colors.mutedForeground }]}>{notif.time}</Text>
-                <View style={styles.notifContent}>
-                  <Text style={[styles.notifTitle, { color: colors.foreground }]}>{notif.title}</Text>
-                  <Text style={[styles.notifBody, { color: colors.mutedForeground }]}>{notif.body}</Text>
-                </View>
                 <View style={[styles.notifIconWrap, { backgroundColor: catColor + "18" }]}>
                   <Feather name={notif.icon as keyof typeof Feather.glyphMap} size={20} color={catColor} />
                   {!notif.read && <View style={[styles.unreadDot, { backgroundColor: catColor }]} />}
                 </View>
+                <View style={styles.notifContent}>
+                  <Text style={[styles.notifTitle, { color: colors.foreground }]}>{notif.title}</Text>
+                  <Text style={[styles.notifBody, { color: colors.mutedForeground }]}>{notif.body}</Text>
+                </View>
+                <Text style={[styles.notifTime, { color: colors.mutedForeground }]}>{notif.time}</Text>
               </TouchableOpacity>
             );
           })
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    alignItems: "flex-end",
+    alignItems: "flex-start",
   },
   unreadBannerText: { fontSize: 13, fontFamily: "Inter_500Medium" },
   notifRow: {
@@ -116,11 +116,11 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   notifIconWrap: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", position: "relative" },
-  unreadDot: { position: "absolute", top: 2, right: 2, width: 10, height: 10, borderRadius: 5 },
-  notifContent: { flex: 1, alignItems: "flex-end" },
-  notifTitle: { fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold", marginBottom: 3 },
+  unreadDot: { position: "absolute", top: 2, left: 2, width: 10, height: 10, borderRadius: 5 },
+  notifContent: { flex: 1, alignItems: "flex-start" },
+  notifTitle: { fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold", marginBottom: 3, textAlign: "right" },
   notifBody: { fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "right", lineHeight: 18 },
-  notifTime: { fontSize: 11, fontFamily: "Inter_400Regular" },
+  notifTime: { fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "left" },
   empty: { alignItems: "center", paddingVertical: 80, gap: 16 },
   emptyText: { fontSize: 16, fontFamily: "Inter_400Regular" },
 });

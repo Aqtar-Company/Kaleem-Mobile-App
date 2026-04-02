@@ -24,10 +24,10 @@ const SESSION_TYPES: Record<string, { icon: keyof typeof Feather.glyphMap; label
 };
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
-  scheduled: { label: "قادمة", color: "#0071A8", bgColor: "#E1F0F7" },
-  upcoming: { label: "قادمة", color: "#0071A8", bgColor: "#E1F0F7" },
-  active: { label: "جارية", color: "#0071A8", bgColor: "#E1F0F7" },
-  completed: { label: "مكتملة", color: "#4A7A96", bgColor: "#EBF4F9" },
+  scheduled: { label: "قادمة", color: "#007A68", bgColor: "#E0F4EF" },
+  upcoming: { label: "قادمة", color: "#007A68", bgColor: "#E0F4EF" },
+  active: { label: "جارية", color: "#007A68", bgColor: "#E0F4EF" },
+  completed: { label: "مكتملة", color: "#5A8078", bgColor: "#EBF4F9" },
   cancelled: { label: "ملغاة", color: "#e53e3e", bgColor: "#fee2e2" },
   missed: { label: "فائتة", color: "#d4a853", bgColor: "#fffbeb" },
 };
@@ -46,7 +46,6 @@ function SessionCard({
   return (
     <Card style={styles.sessionCard}>
       <View style={styles.sessionHeader}>
-        <Badge label={statusConf.label} color={statusConf.color} bgColor={statusConf.bgColor} />
         <View style={styles.sessionConsultant}>
           <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
             <Text style={styles.avatarText}>{session.consultantName.charAt(0)}</Text>
@@ -56,6 +55,7 @@ function SessionCard({
             <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>{session.consultantTitle}</Text>
           </View>
         </View>
+        <Badge label={statusConf.label} color={statusConf.color} bgColor={statusConf.bgColor} />
       </View>
 
       <View style={[styles.sessionDetails, { backgroundColor: colors.surfaceAlt, borderRadius: colors.radius - 4 }]}>

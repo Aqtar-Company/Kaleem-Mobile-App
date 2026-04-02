@@ -23,8 +23,8 @@ const SLIDES = [
     id: "1",
     useLogo: true,
     icon: "heart" as const,
-    color: "#0071A8",
-    bgColor: "#0071A818",
+    color: "#007A68",
+    bgColor: "#007A6818",
     title: "مرحباً بك في كليم",
     subtitle: "مرشدك النفسي المتوافق مع قيمك الإسلامية",
     description:
@@ -34,8 +34,8 @@ const SLIDES = [
     id: "2",
     useLogo: false,
     icon: "message-circle" as const,
-    color: "#0071A8",
-    bgColor: "#0071A818",
+    color: "#007A68",
+    bgColor: "#007A6818",
     title: "كليم AI",
     subtitle: "مساعدك الذكي على مدار الساعة",
     description:
@@ -56,8 +56,8 @@ const SLIDES = [
     id: "4",
     useLogo: false,
     icon: "trending-up" as const,
-    color: "#0071A8",
-    bgColor: "#0071A818",
+    color: "#007A68",
+    bgColor: "#007A6818",
     title: "تتبع رحلتك",
     subtitle: "سجّل مزاجك واكتب يومياتك",
     description:
