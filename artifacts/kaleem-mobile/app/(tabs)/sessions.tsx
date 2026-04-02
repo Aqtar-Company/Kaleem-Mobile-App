@@ -19,14 +19,17 @@ import { MOCK_SESSIONS, CONSULTANTS, type Session } from "@/data/mockData";
 
 const SESSION_TYPES: Record<string, { icon: keyof typeof Feather.glyphMap; label: string }> = {
   video: { icon: "video", label: "فيديو" },
+  voice: { icon: "phone", label: "صوتي" },
   audio: { icon: "phone", label: "صوتي" },
-  text: { icon: "message-square", label: "كتابي" },
 };
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
-  upcoming: { label: "قادمة", color: "#1a7a52", bgColor: "#e8f5ef" },
-  completed: { label: "مكتملة", color: "#6b8878", bgColor: "#eef3f0" },
+  scheduled: { label: "قادمة", color: "#007A68", bgColor: "#E4F4F0" },
+  upcoming: { label: "قادمة", color: "#007A68", bgColor: "#E4F4F0" },
+  active: { label: "جارية", color: "#007A68", bgColor: "#E4F4F0" },
+  completed: { label: "مكتملة", color: "#5A8078", bgColor: "#ECF6F3" },
   cancelled: { label: "ملغاة", color: "#e53e3e", bgColor: "#fee2e2" },
+  missed: { label: "فائتة", color: "#d4a853", bgColor: "#fffbeb" },
 };
 
 function SessionCard({
@@ -126,8 +129,8 @@ export default function SessionsScreen() {
   const [ratingSession, setRatingSession] = useState<Session | null>(null);
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
-  const upcomingSessions = MOCK_SESSIONS.filter((s) => s.status === "upcoming");
-  const pastSessions = MOCK_SESSIONS.filter((s) => s.status !== "upcoming");
+  const upcomingSessions = MOCK_SESSIONS.filter((s) => s.status === "scheduled" || s.status === "active" || s.status === "upcoming");
+  const pastSessions = MOCK_SESSIONS.filter((s) => s.status === "completed" || s.status === "cancelled" || s.status === "missed");
 
   const handleRate = (session: Session) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

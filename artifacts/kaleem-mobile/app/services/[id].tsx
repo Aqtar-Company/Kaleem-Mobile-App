@@ -84,7 +84,7 @@ export default function ServiceDetailScreen() {
                   <Text style={[styles.rating, { color: colors.mutedForeground }]}>{item.rating}</Text>
                   <Text style={[styles.sessions, { color: colors.mutedForeground }]}>{item.sessions} جلسة</Text>
                   {item.available ? (
-                    <Badge label="متاح" color="#1a7a52" bgColor="#e8f5ef" />
+                    <Badge label="متاح" color="#007A68" bgColor="#E4F4F0" />
                   ) : (
                     <Badge label="غير متاح" color={colors.mutedForeground} bgColor={colors.muted} />
                   )}

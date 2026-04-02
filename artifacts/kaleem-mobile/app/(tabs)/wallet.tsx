@@ -113,7 +113,7 @@ export default function WalletScreen() {
       contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
     >
       <LinearGradient
-        colors={["#1a7a52", "#0f5c3a"]}
+        colors={["#007A68", "#004D40"]}
         style={[styles.balanceCard, { paddingTop: topPadding + 20 }]}
       >
         <Text style={styles.balanceLabel}>رصيد محفظتك</Text>
@@ -149,18 +149,18 @@ export default function WalletScreen() {
             key={tx.id}
             style={[styles.txRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius - 4 }]}
           >
-            <View style={[styles.txIcon, { backgroundColor: tx.type === "credit" ? "#e8f5ef" : "#fee2e2" }]}>
+            <View style={[styles.txIcon, { backgroundColor: tx.type === "credit" ? "#E4F4F0" : "#fee2e2" }]}>
               <Feather
                 name={tx.type === "credit" ? "arrow-down-left" : "arrow-up-right"}
                 size={16}
-                color={tx.type === "credit" ? "#1a7a52" : "#e53e3e"}
+                color={tx.type === "credit" ? "#007A68" : "#e53e3e"}
               />
             </View>
             <View style={styles.txInfo}>
               <Text style={[styles.txLabel, { color: colors.foreground }]}>{tx.label}</Text>
               <Text style={[styles.txDate, { color: colors.mutedForeground }]}>{tx.date}</Text>
             </View>
-            <Text style={[styles.txAmount, { color: tx.type === "credit" ? "#1a7a52" : "#e53e3e" }]}>
+            <Text style={[styles.txAmount, { color: tx.type === "credit" ? "#007A68" : "#e53e3e" }]}>
               {tx.type === "credit" ? "+" : "-"}${tx.amount}
             </Text>
           </View>

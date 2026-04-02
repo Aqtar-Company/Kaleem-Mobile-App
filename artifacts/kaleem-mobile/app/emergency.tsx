@@ -41,7 +41,7 @@ const EMERGENCY_CONTACTS = [
 ];
 
 const BREATHING_STEPS = [
-  { label: "استنشق", duration: "4 ثوانٍ", icon: "arrow-up" as const, color: "#1a7a52" },
+  { label: "استنشق", duration: "4 ثوانٍ", icon: "arrow-up" as const, color: "#007A68" },
   { label: "احبس نفسك", duration: "7 ثوانٍ", icon: "pause" as const, color: "#d4a853" },
   { label: "أخرج الزفير", duration: "8 ثوانٍ", icon: "arrow-down" as const, color: "#2b6cb0" },
 ];

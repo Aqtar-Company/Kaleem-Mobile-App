@@ -101,6 +101,19 @@ Full Expo/React Native mobile app for **كليم** (Kaleem) — an Islamic menta
 
 **Tech**: Expo Router v6, React Native, TypeScript, full RTL Arabic UI (`I18nManager.forceRTL(true)`)
 
+**Brand Colors** (official from kaleemai.com):
+- Light primary: `#007A68` (real teal, not forest green)
+- Dark gradient end: `#004D40`
+- Dark-mode primary: `#00BFA5`
+- Background light: `#F4FAF8`
+- Accent gold: `#d4a853`
+
+**Logo Assets** (in `assets/images/`):
+- `logo_square.jpg` — used in headers, onboarding first slide, chat header
+- `logo_on_green.png` — for teal/green backgrounds
+- `logo_on_dark.png` — for dark backgrounds
+- `logo_on_light.png` — for light backgrounds
+
 **Tabs** (right → left in RTL):
 1. `index.tsx` — كليم AI chat (main/home screen, default tab)
 2. `home.tsx` — الرئيسية (services, consultants, wallet card, quick actions)
@@ -128,6 +141,16 @@ Full Expo/React Native mobile app for **كليم** (Kaleem) — an Islamic menta
 - `schedule` — calendar view
 - `emergency` — emergency center
 - `services/[id]` — service detail
+
+**Data Layer** (`data/mockData.ts`) — aligned with real MySQL DB schema:
+- `CONSULTANTS` — 6 consultants with `degree`, `experience`, `gender`, `videoCallRate`, `voiceCallRate`, `consultationRate` (EGP+USD), `chatEnabled`, `onlineSessionEnabled`, `writtenConsultationEnabled`
+- `MOCK_SESSIONS` — Session status: `"scheduled" | "completed" | "active" | "cancelled" | "missed"` (NOT "upcoming"), `callType: "video" | "voice"`, `sessionType: "individual" | "family" | ...`
+- `PRICING_PLANS` — 4 plans (free, starter, growth, premium) with `aiMessagesLimit`, `aiExtendedChat`, `freeWritingConsultations`, `walletPermanentBalance`; dual EGP+USD pricing
+- `WALLET_PACKAGES` — derived from PRICING_PLANS
+- `SESSION_PACKS` — 4 packs with SAR/EGP/USD pricing, `sessionType: "online" | "written" | "both"`
+- `AI_PLANS` — 3 AI plans with monthly limits
+- `SPECIALIZATIONS` — 10 specialization areas
+- `SERVICES` — 4 services (مستقر، نفس راشدة، الصديق الحكيم، يريدا إصلاحاً) with dual pricing
 
 **RTL**: All text inputs have `textAlign: "right"`, chat bubbles flow correctly, tab bar ordered RTL, `direction: "rtl"` on root GestureHandlerRootView.
 

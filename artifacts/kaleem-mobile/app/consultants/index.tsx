@@ -56,7 +56,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
             </View>
             <Text style={[styles.sessionCount, { color: colors.mutedForeground }]}>{consultant.sessions} جلسة</Text>
             {consultant.available ? (
-              <Badge label="متاح الآن" color="#1a7a52" bgColor="#e8f5ef" />
+              <Badge label="متاح الآن" color="#007A68" bgColor="#E4F4F0" />
             ) : (
               <Badge label="غير متاح" color={colors.mutedForeground} bgColor={colors.muted} />
             )}

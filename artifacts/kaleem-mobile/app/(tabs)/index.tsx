@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import React, { useRef, useState } from "react";
 import {
   FlatList,
+  Image,
   Platform,
   StyleSheet,
   Text,
@@ -89,9 +90,11 @@ export default function ChatScreen() {
     >
       <View style={[styles.header, { paddingTop: topPadding + 12, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <View style={styles.headerRight}>
-          <View style={[styles.aiHeaderIcon, { backgroundColor: colors.primary }]}>
-            <Feather name="cpu" size={16} color="#fff" />
-          </View>
+          <Image
+            source={require("@/assets/images/logo_square.jpg")}
+            style={styles.headerLogo}
+            resizeMode="contain"
+          />
           <View>
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>كليم AI</Text>
             <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>مرحباً، {user?.name?.split(" ")[0] || "ضيف"}</Text>
@@ -209,12 +212,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   badgeText: { color: "#fff", fontSize: 10, fontFamily: "Inter_700Bold" },
-  aiHeaderIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: "center",
-    justifyContent: "center",
+  headerLogo: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
   },
   headerTitle: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "right" },
   headerSubtitle: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "right" },

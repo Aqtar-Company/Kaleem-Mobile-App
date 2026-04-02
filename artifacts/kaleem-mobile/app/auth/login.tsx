@@ -47,13 +47,15 @@ export default function LoginScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={["#1a7a52", "#0f5c3a"]}
-        style={[styles.header, { paddingTop: insets.top + 40 }]}
+        colors={["#007A68", "#004D40"]}
+        style={[styles.header, { paddingTop: insets.top + 36 }]}
       >
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoArabic}>كليم</Text>
-          </View>
+          <Image
+            source={require("@/assets/images/logo_square.jpg")}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
         </View>
         <Text style={styles.headerTitle}>مرحباً بك في كليم</Text>
         <Text style={styles.headerSubtitle}>مرشدك النفسي المتوافق مع قيمك</Text>
@@ -149,22 +151,11 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
   },
-  logoContainer: { marginBottom: 16 },
-  logoCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.4)",
-  },
-  logoArabic: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "#ffffff",
-    fontFamily: "Inter_700Bold",
+  logoContainer: { marginBottom: 16, alignItems: "center" },
+  logoImage: {
+    width: 90,
+    height: 90,
+    borderRadius: 18,
   },
   headerTitle: {
     fontSize: 24,

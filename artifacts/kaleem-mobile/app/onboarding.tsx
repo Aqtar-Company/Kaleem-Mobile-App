@@ -5,6 +5,7 @@ import React, { useRef, useState } from "react";
 import {
   Dimensions,
   FlatList,
+  Image,
   Platform,
   StyleSheet,
   Text,
@@ -20,8 +21,10 @@ const { width } = Dimensions.get("window");
 const SLIDES = [
   {
     id: "1",
+    useLogo: true,
     icon: "heart" as const,
-    color: "#1a7a52",
+    color: "#007A68",
+    bgColor: "#007A6818",
     title: "مرحباً بك في كليم",
     subtitle: "مرشدك النفسي المتوافق مع قيمك الإسلامية",
     description:
@@ -29,8 +32,10 @@ const SLIDES = [
   },
   {
     id: "2",
+    useLogo: false,
     icon: "message-circle" as const,
-    color: "#2b6cb0",
+    color: "#007A68",
+    bgColor: "#007A6818",
     title: "كليم AI",
     subtitle: "مساعدك الذكي على مدار الساعة",
     description:
@@ -38,8 +43,10 @@ const SLIDES = [
   },
   {
     id: "3",
+    useLogo: false,
     icon: "users" as const,
     color: "#d4a853",
+    bgColor: "#d4a85318",
     title: "مستشارون متخصصون",
     subtitle: "احجز جلستك مع أفضل المتخصصين",
     description:
@@ -47,8 +54,10 @@ const SLIDES = [
   },
   {
     id: "4",
+    useLogo: false,
     icon: "trending-up" as const,
-    color: "#1a7a52",
+    color: "#007A68",
+    bgColor: "#007A6818",
     title: "تتبع رحلتك",
     subtitle: "سجّل مزاجك واكتب يومياتك",
     description:
@@ -114,11 +123,21 @@ export default function OnboardingScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={[styles.slide, { width }]}>
-            <View style={[styles.iconWrapper, { backgroundColor: item.color + "18" }]}>
-              <View style={[styles.iconInner, { backgroundColor: item.color }]}>
-                <Feather name={item.icon} size={52} color="#fff" />
+            {item.useLogo ? (
+              <View style={styles.logoWrapper}>
+                <Image
+                  source={require("@/assets/images/logo_square.jpg")}
+                  style={styles.logoImage}
+                  resizeMode="contain"
+                />
               </View>
-            </View>
+            ) : (
+              <View style={[styles.iconWrapper, { backgroundColor: item.bgColor }]}>
+                <View style={[styles.iconInner, { backgroundColor: item.color }]}>
+                  <Feather name={item.icon} size={52} color="#fff" />
+                </View>
+              </View>
+            )}
             <Text style={[styles.slideTitle, { color: colors.foreground }]}>
               {item.title}
             </Text>
@@ -169,6 +188,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     paddingTop: 24,
     gap: 16,
+  },
+  logoWrapper: {
+    width: 160,
+    height: 160,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  logoImage: {
+    width: 150,
+    height: 150,
+    borderRadius: 28,
   },
   iconWrapper: {
     width: 160,
