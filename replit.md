@@ -142,6 +142,14 @@ Full Expo/React Native mobile app for **كليم** (Kaleem) — an Islamic menta
 - `emergency` — emergency center
 - `services/[id]` — service detail
 
+**Real Backend API** — `https://kaleem-api.aqtardesign.com/api`:
+- Auth: Laravel Sanctum Bearer token (stored as `kaleem_token` in AsyncStorage)
+- Services layer: `services/api.ts` (base client), `services/auth.ts`, `services/consultants.ts`, `services/reservations.ts`, `services/wallet.ts`
+- Hooks: `hooks/useConsultants.ts`, `hooks/useReservations.ts`, `hooks/useWallet.ts`, `hooks/useColors.ts`
+- AI Chat streaming: `POST /chat/stream` via SSE, handled in `ChatContext.tsx` using `apiStream()`
+- Real-time chat (user↔consultant): Pusher key `3f75e75db7691ba5fae7`, cluster `mt1`, channel `private-chat.{userId}`, event `message.sent`
+- All authenticated screens gracefully handle unauthenticated state (sessions, wallet, profile)
+
 **Data Layer** (`data/mockData.ts`) — aligned with real MySQL DB schema:
 - `CONSULTANTS` — 6 consultants with `degree`, `experience`, `gender`, `videoCallRate`, `voiceCallRate`, `consultationRate` (EGP+USD), `chatEnabled`, `onlineSessionEnabled`, `writtenConsultationEnabled`
 - `MOCK_SESSIONS` — Session status: `"scheduled" | "completed" | "active" | "cancelled" | "missed"` (NOT "upcoming"), `callType: "video" | "voice"`, `sessionType: "individual" | "family" | ...`

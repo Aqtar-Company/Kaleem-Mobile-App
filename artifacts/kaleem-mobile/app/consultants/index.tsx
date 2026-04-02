@@ -3,8 +3,10 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   Platform,
+  RefreshControl,
   StyleSheet,
   Text,
   TextInput,
@@ -13,15 +15,16 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
+import { useConsultants } from "@/hooks/useConsultants";
 import { useFavorites } from "@/context/FavoritesContext";
 import { Card, Badge } from "@/components/UI";
-import { CONSULTANTS, SERVICES, type Consultant } from "@/data/mockData";
+import type { Consultant } from "@/services/consultants";
 
 function ConsultantCard({ consultant }: { consultant: Consultant }) {
   const colors = useColors();
   const { isFavorite, toggleFavorite } = useFavorites();
-  const service = SERVICES.find((s) => s.id === consultant.serviceId);
   const fav = isFavorite(consultant.id);
+
   return (
     <Card
       style={styles.card}
@@ -29,7 +32,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
     >
       <View style={styles.cardRow}>
         <View style={styles.cardRight}>
-          <View style={[styles.avatar, { backgroundColor: consultant.available ? colors.primary : colors.muted }]}>
+          <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
             <Text style={styles.avatarText}>{consultant.name.charAt(0)}</Text>
           </View>
           <TouchableOpacity
@@ -44,29 +47,31 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         </View>
         <View style={styles.cardInfo}>
           <View style={styles.nameRow}>
-            {service && <Badge label={service.title} color={service.color} bgColor={service.bgColor} />}
+            {consultant.services.length > 0 && (
+              <Badge
+                label={consultant.services[0]}
+                color={colors.primary}
+                bgColor={colors.secondary}
+              />
+            )}
             <Text style={[styles.name, { color: colors.foreground }]}>{consultant.name}</Text>
           </View>
-          <Text style={[styles.title, { color: colors.mutedForeground }]}>{consultant.title}</Text>
-          <Text style={[styles.specialty, { color: colors.primary }]}>{consultant.specialty}</Text>
+          <Text style={[styles.title, { color: colors.mutedForeground }]}>{consultant.specialty}</Text>
           <View style={styles.metaRow}>
             <View style={styles.ratingRow}>
               <Feather name="star" size={13} color="#d4a853" />
-              <Text style={[styles.rating, { color: colors.foreground }]}>{consultant.rating}</Text>
+              <Text style={[styles.rating, { color: colors.foreground }]}>
+                {consultant.rating.toFixed(1)}
+              </Text>
             </View>
-            <Text style={[styles.sessionCount, { color: colors.mutedForeground }]}>{consultant.sessions} جلسة</Text>
-            {consultant.available ? (
+            <Text style={[styles.experience, { color: colors.mutedForeground }]}>
+              {consultant.experience} سنوات خبرة
+            </Text>
+            {consultant.chatEnabled ? (
               <Badge label="متاح الآن" color="#007A68" bgColor="#E0F4EF" />
             ) : (
               <Badge label="غير متاح" color={colors.mutedForeground} bgColor={colors.muted} />
             )}
-          </View>
-          <View style={styles.languagesRow}>
-            {consultant.languages.map((lang) => (
-              <View key={lang} style={[styles.langChip, { backgroundColor: colors.surfaceAlt, borderRadius: 8 }]}>
-                <Text style={[styles.langText, { color: colors.mutedForeground }]}>{lang}</Text>
-              </View>
-            ))}
           </View>
         </View>
       </View>
@@ -79,7 +84,7 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
         </TouchableOpacity>
         <View style={styles.priceContainer}>
           <Text style={[styles.priceLabel, { color: colors.mutedForeground }]}>/ جلسة</Text>
-          <Text style={[styles.price, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
+          <Text style={[styles.price, { color: colors.primary }]}>${consultant.price}</Text>
         </View>
       </View>
     </Card>
@@ -91,20 +96,32 @@ export default function ConsultantsScreen() {
   const insets = useSafeAreaInsets();
   const { favorites } = useFavorites();
   const [search, setSearch] = useState("");
-  const [selectedService, setSelectedService] = useState<string | null>(null);
   const [favOnly, setFavOnly] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const { consultants, loading, error, refetch } = useConsultants();
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
-  const filtered = CONSULTANTS.filter((c) => {
-    const matchesSearch = !search || c.name.includes(search) || c.specialty.includes(search);
-    const matchesService = !selectedService || c.serviceId === selectedService;
+  const filtered = consultants.filter((c) => {
+    const matchesSearch =
+      !search || c.name.includes(search) || c.specialty.includes(search);
     const matchesFav = !favOnly || favorites.includes(c.id);
-    return matchesSearch && matchesService && matchesFav;
+    return matchesSearch && matchesFav;
   });
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: topPadding + 16, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+      <View
+        style={[
+          styles.header,
+          { paddingTop: topPadding + 16, backgroundColor: colors.card, borderBottomColor: colors.border },
+        ]}
+      >
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-right" size={24} color={colors.foreground} />
         </TouchableOpacity>
@@ -113,7 +130,12 @@ export default function ConsultantsScreen() {
       </View>
 
       <View style={[styles.searchBar, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <View style={[styles.searchInput, { backgroundColor: colors.background, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View
+          style={[
+            styles.searchInput,
+            { backgroundColor: colors.background, borderColor: colors.border, borderRadius: colors.radius },
+          ]}
+        >
           <Feather name="search" size={18} color={colors.mutedForeground} />
           <TextInput
             style={[styles.searchText, { color: colors.foreground }]}
@@ -129,39 +151,34 @@ export default function ConsultantsScreen() {
       <View style={[styles.filters, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <FlatList
           data={[
-            { id: "favorites", title: "❤️ المفضلون" },
-            { id: null, title: "الكل" },
-            ...SERVICES.map((s) => ({ id: s.id, title: s.title })),
+            { id: "favorites", label: "❤️ المفضلون" },
+            { id: "all", label: "الكل" },
           ]}
-          keyExtractor={(item) => item.id || "all"}
+          keyExtractor={(item) => item.id}
           horizontal
           showsHorizontalScrollIndicator={false}
           inverted
           contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
           renderItem={({ item }) => {
-            const isActive =
-              item.id === "favorites"
-                ? favOnly
-                : selectedService === item.id && !favOnly;
+            const isActive = item.id === "favorites" ? favOnly : !favOnly && item.id === "all";
             return (
               <TouchableOpacity
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: isActive ? (item.id === "favorites" ? "#fee2e2" : colors.primary) : colors.secondary,
+                    backgroundColor: isActive
+                      ? item.id === "favorites"
+                        ? "#fee2e2"
+                        : colors.primary
+                      : colors.secondary,
                     borderRadius: 20,
                     borderWidth: item.id === "favorites" ? 1 : 0,
                     borderColor: item.id === "favorites" ? "#e53e3e40" : "transparent",
                   },
                 ]}
                 onPress={() => {
-                  if (item.id === "favorites") {
-                    setFavOnly((v) => !v);
-                    setSelectedService(null);
-                  } else {
-                    setFavOnly(false);
-                    setSelectedService(item.id as string | null);
-                  }
+                  if (item.id === "favorites") setFavOnly((v) => !v);
+                  else setFavOnly(false);
                 }}
               >
                 <Text
@@ -176,7 +193,7 @@ export default function ConsultantsScreen() {
                     },
                   ]}
                 >
-                  {item.title}
+                  {item.label}
                 </Text>
               </TouchableOpacity>
             );
@@ -184,19 +201,54 @@ export default function ConsultantsScreen() {
         />
       </View>
 
-      <FlatList
-        data={filtered}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 16, paddingBottom: Platform.OS === "web" ? 120 : 100, gap: 12 }}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => <ConsultantCard consultant={item} />}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Feather name="users" size={48} color={colors.border} />
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>لا توجد نتائج</Text>
-          </View>
-        }
-      />
+      {loading && !refreshing ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.primary} size="large" />
+          <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>
+            جاري تحميل المستشارين...
+          </Text>
+        </View>
+      ) : error ? (
+        <View style={styles.center}>
+          <Feather name="wifi-off" size={48} color={colors.border} />
+          <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+            تعذّر الاتصال بالخادم
+          </Text>
+          <TouchableOpacity
+            style={[styles.retryBtn, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+            onPress={refetch}
+          >
+            <Text style={styles.retryBtnText}>إعادة المحاولة</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={filtered}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{
+            padding: 16,
+            paddingBottom: Platform.OS === "web" ? 120 : 100,
+            gap: 12,
+          }}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+            />
+          }
+          renderItem={({ item }) => <ConsultantCard consultant={item} />}
+          ListEmptyComponent={
+            <View style={styles.center}>
+              <Feather name="users" size={48} color={colors.border} />
+              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+                {search ? "لا توجد نتائج للبحث" : "لا يوجد مستشارون متاحون"}
+              </Text>
+            </View>
+          }
+        />
+      )}
     </View>
   );
 }
@@ -236,14 +288,10 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 3 },
   name: { fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold" },
   title: { fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 3 },
-  specialty: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 6 },
+  experience: { fontSize: 12, fontFamily: "Inter_400Regular" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 },
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   rating: { fontSize: 13, fontFamily: "Inter_500Medium" },
-  sessionCount: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  languagesRow: { flexDirection: "row", gap: 6 },
-  langChip: { paddingVertical: 3, paddingHorizontal: 8 },
-  langText: { fontSize: 11, fontFamily: "Inter_400Regular" },
   cardFooter: {
     flexDirection: "row",
     alignItems: "center",
@@ -256,6 +304,9 @@ const styles = StyleSheet.create({
   priceLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
   bookBtn: { paddingVertical: 10, paddingHorizontal: 20 },
   bookBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  empty: { alignItems: "center", paddingVertical: 60, gap: 12 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 60, gap: 12 },
+  loadingText: { fontSize: 14, fontFamily: "Inter_400Regular" },
   emptyText: { fontSize: 15, fontFamily: "Inter_400Regular" },
+  retryBtn: { paddingVertical: 12, paddingHorizontal: 24, marginTop: 8 },
+  retryBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
 });

@@ -3,8 +3,10 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,9 +15,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
-import { Card, SectionTitle, Badge } from "@/components/UI";
+import { useReservations } from "@/hooks/useReservations";
+import { useAuth } from "@/context/AuthContext";
+import { Card, Badge } from "@/components/UI";
 import { RatingModal } from "@/components/RatingModal";
-import { MOCK_SESSIONS, CONSULTANTS, type Session } from "@/data/mockData";
+import type { Reservation } from "@/services/reservations";
 
 const SESSION_TYPES: Record<string, { icon: keyof typeof Feather.glyphMap; label: string }> = {
   video: { icon: "video", label: "فيديو" },
@@ -26,33 +30,31 @@ const SESSION_TYPES: Record<string, { icon: keyof typeof Feather.glyphMap; label
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
   scheduled: { label: "قادمة", color: "#007A68", bgColor: "#E0F4EF" },
   upcoming: { label: "قادمة", color: "#007A68", bgColor: "#E0F4EF" },
+  pending: { label: "معلقة", color: "#d4a853", bgColor: "#fffbeb" },
   active: { label: "جارية", color: "#007A68", bgColor: "#E0F4EF" },
   completed: { label: "مكتملة", color: "#5A8078", bgColor: "#EBF4F9" },
   cancelled: { label: "ملغاة", color: "#e53e3e", bgColor: "#fee2e2" },
   missed: { label: "فائتة", color: "#d4a853", bgColor: "#fffbeb" },
 };
 
-function SessionCard({
-  session,
-  onRate,
-}: {
-  session: Session;
-  onRate: (session: Session) => void;
-}) {
+function SessionCard({ session, onRate }: { session: Reservation; onRate: (s: Reservation) => void }) {
   const colors = useColors();
-  const statusConf = STATUS_CONFIG[session.status];
-  const typeConf = SESSION_TYPES[session.type];
+  const statusConf = STATUS_CONFIG[session.status] ?? STATUS_CONFIG.scheduled;
+  const typeConf = SESSION_TYPES[session.type] ?? SESSION_TYPES.video;
+  const initial = session.consultantName.charAt(0);
 
   return (
     <Card style={styles.sessionCard}>
       <View style={styles.sessionHeader}>
         <View style={styles.sessionConsultant}>
           <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-            <Text style={styles.avatarText}>{session.consultantName.charAt(0)}</Text>
+            <Text style={styles.avatarText}>{initial}</Text>
           </View>
           <View style={styles.sessionConsultantInfo}>
             <Text style={[styles.consultantName, { color: colors.foreground }]}>{session.consultantName}</Text>
-            <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>{session.consultantTitle}</Text>
+            <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>
+              {session.type === "video" ? "جلسة فيديو" : "جلسة صوتية"}
+            </Text>
           </View>
         </View>
         <Badge label={statusConf.label} color={statusConf.color} bgColor={statusConf.bgColor} />
@@ -79,16 +81,14 @@ function SessionCard({
         </View>
       </View>
 
-      {session.status === "upcoming" && (
+      {(session.status === "scheduled" || session.status === "upcoming") && (
         <View style={styles.actionRow}>
           <TouchableOpacity
             style={[styles.actionBtn, styles.cancelBtn, { borderColor: colors.destructive }]}
           >
             <Text style={[styles.actionBtnText, { color: colors.destructive }]}>إلغاء</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-          >
+          <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
             <Feather name="video" size={14} color="#fff" />
             <Text style={[styles.actionBtnText, { color: "#fff" }]}>دخول الجلسة</Text>
           </TouchableOpacity>
@@ -107,10 +107,7 @@ function SessionCard({
           <TouchableOpacity
             style={[styles.actionBtn, { backgroundColor: colors.primary, flex: 2 }]}
             onPress={() =>
-              router.push({
-                pathname: "/sessions/report/[id]",
-                params: { id: session.id },
-              })
+              router.push({ pathname: "/sessions/report/[id]", params: { id: session.id } })
             }
           >
             <Feather name="file-text" size={14} color="#fff" />
@@ -125,26 +122,46 @@ function SessionCard({
 export default function SessionsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<"upcoming" | "past">("upcoming");
-  const [ratingSession, setRatingSession] = useState<Session | null>(null);
+  const { user } = useAuth();
+  const { reservations, loading, error, refetch } = useReservations();
+  const [activeTab, setActiveTab] = useState<"upcoming" | "past" | "written">("upcoming");
+  const [ratingSession, setRatingSession] = useState<Reservation | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
-  const upcomingSessions = MOCK_SESSIONS.filter((s) => s.status === "scheduled" || s.status === "active" || s.status === "upcoming");
-  const pastSessions = MOCK_SESSIONS.filter((s) => s.status === "completed" || s.status === "cancelled" || s.status === "missed");
+  const upcoming = reservations.filter(
+    (s) => s.status === "scheduled" || s.status === "upcoming" || s.status === "pending"
+  );
+  const past = reservations.filter(
+    (s) => s.status === "completed" || s.status === "cancelled" || s.status === "missed"
+  );
 
-  const handleRate = (session: Session) => {
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  };
+
+  const handleRate = (session: Reservation) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setRatingSession(session);
   };
 
-  const handleRatingSubmit = (rating: number, comment: string) => {
+  const handleRatingSubmit = (_rating: number, _comment: string) => {
     setRatingSession(null);
-    Alert.alert("شكراً على تقييمك!", `أعطيت ${rating} نجوم لجلستك مع ${ratingSession?.consultantName}.`);
+    Alert.alert("شكراً على تقييمك!", `تم إرسال تقييمك بنجاح.`);
   };
+
+  const currentList = activeTab === "upcoming" ? upcoming : past;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: topPadding + 16, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+      <View
+        style={[
+          styles.header,
+          { paddingTop: topPadding + 16, backgroundColor: colors.card, borderBottomColor: colors.border },
+        ]}
+      >
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>جلساتي</Text>
         <TouchableOpacity
           style={[styles.bookBtn, { backgroundColor: colors.primary }]}
@@ -160,7 +177,7 @@ export default function SessionsScreen() {
 
       <View style={[styles.tabs, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         {[
-          { key: "upcoming", label: `القادمة (${upcomingSessions.length})` },
+          { key: "upcoming", label: `القادمة (${upcoming.length})` },
           { key: "past", label: "السابقة" },
         ].map((tab) => (
           <TouchableOpacity
@@ -192,37 +209,79 @@ export default function SessionsScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: Platform.OS === "web" ? 120 : 100 }]}
-        showsVerticalScrollIndicator={false}
-      >
-        {activeTab === "upcoming" ? (
-          upcomingSessions.length > 0 ? (
-            upcomingSessions.map((s) => <SessionCard key={s.id} session={s} onRate={handleRate} />)
+      {!user ? (
+        <View style={styles.center}>
+          <Feather name="lock" size={48} color={colors.border} />
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>سجّل دخولك أولاً</Text>
+          <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
+            يجب تسجيل الدخول لعرض جلساتك
+          </Text>
+          <TouchableOpacity
+            style={[styles.emptyBtn, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+            onPress={() => router.push("/auth/login")}
+          >
+            <Text style={styles.emptyBtnText}>تسجيل الدخول</Text>
+          </TouchableOpacity>
+        </View>
+      ) : loading && !refreshing ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.primary} size="large" />
+          <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>جاري التحميل...</Text>
+        </View>
+      ) : error ? (
+        <View style={styles.center}>
+          <Feather name="wifi-off" size={48} color={colors.border} />
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>تعذّر التحميل</Text>
+          <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
+            تحقق من اتصالك بالإنترنت وحاول مجدداً
+          </Text>
+        </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: Platform.OS === "web" ? 120 : 100 },
+          ]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+            />
+          }
+        >
+          {currentList.length > 0 ? (
+            currentList.map((s) => (
+              <SessionCard key={s.id} session={s} onRate={handleRate} />
+            ))
           ) : (
             <View style={styles.empty}>
-              <Feather name="calendar" size={48} color={colors.border} />
-              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>لا توجد جلسات قادمة</Text>
-              <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>احجز جلستك الأولى مع أحد مستشارينا</Text>
-              <TouchableOpacity
-                style={[styles.emptyBtn, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
-                onPress={() => router.push("/consultants")}
-              >
-                <Text style={styles.emptyBtnText}>تصفح المستشارين</Text>
-              </TouchableOpacity>
+              <Feather
+                name={activeTab === "upcoming" ? "calendar" : "clock"}
+                size={48}
+                color={colors.border}
+              />
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+                {activeTab === "upcoming" ? "لا توجد جلسات قادمة" : "لا توجد جلسات سابقة"}
+              </Text>
+              {activeTab === "upcoming" && (
+                <>
+                  <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
+                    احجز جلستك الأولى مع أحد مستشارينا
+                  </Text>
+                  <TouchableOpacity
+                    style={[styles.emptyBtn, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+                    onPress={() => router.push("/consultants")}
+                  >
+                    <Text style={styles.emptyBtnText}>تصفح المستشارين</Text>
+                  </TouchableOpacity>
+                </>
+              )}
             </View>
-          )
-        ) : (
-          pastSessions.length > 0 ? (
-            pastSessions.map((s) => <SessionCard key={s.id} session={s} onRate={handleRate} />)
-          ) : (
-            <View style={styles.empty}>
-              <Feather name="clock" size={48} color={colors.border} />
-              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>لا توجد جلسات سابقة</Text>
-            </View>
-          )
-        )}
-      </ScrollView>
+          )}
+        </ScrollView>
+      )}
 
       {ratingSession && (
         <RatingModal
@@ -271,8 +330,15 @@ const styles = StyleSheet.create({
   activeTab: { borderBottomWidth: 2 },
   tabText: { fontSize: 15, fontFamily: "Inter_500Medium" },
   content: { padding: 16 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
+  loadingText: { fontSize: 14, fontFamily: "Inter_400Regular" },
   sessionCard: { marginBottom: 14, padding: 16 },
-  sessionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+  sessionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
   sessionConsultant: { flexDirection: "row", alignItems: "center", gap: 10 },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },

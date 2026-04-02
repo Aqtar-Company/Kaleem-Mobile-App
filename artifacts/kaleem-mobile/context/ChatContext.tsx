@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { apiStream, TOKEN_KEY } from "@/services/api";
 
 export interface Message {
   id: string;
@@ -17,76 +18,124 @@ interface ChatContextType {
 
 const ChatContext = createContext<ChatContextType | null>(null);
 
-const MOCK_RESPONSES = [
+const CHAT_STORAGE_KEY = "kaleem_chat_messages";
+const WELCOME_MESSAGE: Message = {
+  id: "welcome",
+  role: "assistant",
+  content:
+    "أهلاً بك في كليم AI! أنا مساعدك النفسي المتوافق مع قيمك الإسلامية. كيف يمكنني مساعدتك اليوم؟",
+  timestamp: Date.now(),
+};
+
+const FALLBACK_RESPONSES = [
   "أفهم ما تمر به، وأنا هنا لأستمع إليك. كيف يمكنني مساعدتك أكثر؟",
-  "شكراً لثقتك بي. ما تصفه يبدو صعباً جداً، لكن تذكر أن طلب المساعدة هو علامة قوة وليس ضعف.",
-  "من المهم أن تعتني بصحتك النفسية تماماً كما تعتني بصحتك الجسدية. هل جربت التحدث مع أحد المتخصصين لدينا؟",
-  "أنصحك بالتركيز على الأشياء التي تحت سيطرتك، والتسليم للأمور التي لا تستطيع تغييرها. الصبر والدعاء يساعدان كثيراً.",
-  "لا تكن قاسياً على نفسك. كلنا نمر بأوقات صعبة، والمهم كيف نتعامل معها. هل تريد أن أقترح عليك بعض التقنيات التي قد تساعد؟",
-  "إن شاء الله سيمر هذا كله. أنت لست وحدك، ونحن في كليم هنا دائماً لدعمك.",
+  "شكراً لثقتك بي. ما تصفه يبدو صعباً، لكن تذكر أن طلب المساعدة هو علامة قوة.",
+  "من المهم أن تعتني بصحتك النفسية. هل جربت التحدث مع أحد المتخصصين لدينا؟",
+  "الصبر والدعاء يساعدان كثيراً في الأوقات الصعبة. أنت لست وحدك.",
+  "لا تكن قاسياً على نفسك. كلنا نمر بأوقات صعبة.",
 ];
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
-  const responseIndex = useRef(0);
+  const fallbackIndex = useRef(0);
 
   useEffect(() => {
-    AsyncStorage.getItem("chat_messages").then((data) => {
+    AsyncStorage.getItem(CHAT_STORAGE_KEY).then((data) => {
       if (data) {
-        const parsed = JSON.parse(data);
-        if (parsed.length > 0) setMessages(parsed);
-        else addWelcomeMessage();
+        try {
+          const parsed: Message[] = JSON.parse(data);
+          setMessages(parsed.length > 0 ? parsed : [WELCOME_MESSAGE]);
+        } catch {
+          setMessages([WELCOME_MESSAGE]);
+        }
       } else {
-        addWelcomeMessage();
+        setMessages([WELCOME_MESSAGE]);
       }
     });
   }, []);
 
-  const addWelcomeMessage = () => {
-    const welcome: Message = {
-      id: "welcome",
-      role: "assistant",
-      content: "أهلاً بك في كليم AI! أنا مساعدك النفسي المتوافق مع قيمك الإسلامية. كيف يمكنني مساعدتك اليوم؟",
-      timestamp: Date.now(),
-    };
-    setMessages([welcome]);
+  const saveMessages = async (msgs: Message[]) => {
+    await AsyncStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(msgs));
   };
 
   const sendMessage = async (text: string) => {
     const userMsg: Message = {
-      id: Date.now().toString() + "_user",
+      id: `${Date.now()}_user`,
       role: "user",
       content: text,
       timestamp: Date.now(),
     };
 
-    const newMessages = [...messages, userMsg];
-    setMessages(newMessages);
+    const withUser = [...messages, userMsg];
+    setMessages(withUser);
     setIsTyping(true);
 
-    await new Promise((r) => setTimeout(r, 1200 + Math.random() * 800));
+    const token = await AsyncStorage.getItem(TOKEN_KEY);
 
-    const response = MOCK_RESPONSES[responseIndex.current % MOCK_RESPONSES.length];
-    responseIndex.current += 1;
+    if (token) {
+      const assistantMsg: Message = {
+        id: `${Date.now()}_ai`,
+        role: "assistant",
+        content: "",
+        timestamp: Date.now(),
+      };
 
-    const assistantMsg: Message = {
-      id: Date.now().toString() + "_ai",
-      role: "assistant",
-      content: response,
-      timestamp: Date.now(),
-    };
+      const withAssistant = [...withUser, assistantMsg];
+      setMessages(withAssistant);
 
-    const updated = [...newMessages, assistantMsg];
-    setMessages(updated);
+      try {
+        let accumulated = "";
+        await apiStream("/chat/stream", { message: text }, (chunk) => {
+          accumulated += chunk;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMsg.id ? { ...m, content: accumulated } : m
+            )
+          );
+        });
+
+        if (!accumulated) {
+          accumulated = FALLBACK_RESPONSES[fallbackIndex.current % FALLBACK_RESPONSES.length];
+          fallbackIndex.current += 1;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMsg.id ? { ...m, content: accumulated } : m
+            )
+          );
+        }
+
+        const final = [...withUser, { ...assistantMsg, content: accumulated }];
+        await saveMessages(final);
+      } catch {
+        const fallback = FALLBACK_RESPONSES[fallbackIndex.current % FALLBACK_RESPONSES.length];
+        fallbackIndex.current += 1;
+        const fallbackMsg = { ...assistantMsg, content: fallback };
+        const final = [...withUser, fallbackMsg];
+        setMessages(final);
+        await saveMessages(final);
+      }
+    } else {
+      await new Promise((r) => setTimeout(r, 1000 + Math.random() * 500));
+      const response = FALLBACK_RESPONSES[fallbackIndex.current % FALLBACK_RESPONSES.length];
+      fallbackIndex.current += 1;
+      const assistantMsg: Message = {
+        id: `${Date.now()}_ai`,
+        role: "assistant",
+        content: response,
+        timestamp: Date.now(),
+      };
+      const final = [...withUser, assistantMsg];
+      setMessages(final);
+      await saveMessages(final);
+    }
+
     setIsTyping(false);
-    await AsyncStorage.setItem("chat_messages", JSON.stringify(updated));
   };
 
   const clearChat = () => {
-    setMessages([]);
-    AsyncStorage.removeItem("chat_messages");
-    addWelcomeMessage();
+    setMessages([WELCOME_MESSAGE]);
+    AsyncStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify([WELCOME_MESSAGE]));
   };
 
   return (

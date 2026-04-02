@@ -18,7 +18,8 @@ import { useMood } from "@/context/MoodContext";
 import { useNotifications } from "@/context/NotificationsContext";
 import { useColors } from "@/hooks/useColors";
 import { Card, SectionTitle, Badge } from "@/components/UI";
-import { SERVICES, CONSULTANTS, type Service } from "@/data/mockData";
+import { SERVICES, type Service } from "@/data/mockData";
+import { useConsultants } from "@/hooks/useConsultants";
 
 const MOOD_EMOJIS = ["😢", "😟", "😐", "🙂", "😊"];
 
@@ -54,8 +55,9 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { todayEntry } = useMood();
   const { unreadCount } = useNotifications();
+  const { consultants } = useConsultants();
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
-  const availableConsultants = CONSULTANTS.filter((c) => c.available).slice(0, 3);
+  const featuredConsultants = consultants.slice(0, 3);
 
   const handleServicePress = (serviceId: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -186,7 +188,7 @@ export default function HomeScreen() {
             action="عرض الكل"
             onAction={() => router.push("/consultants")}
           />
-          {availableConsultants.map((consultant) => (
+          {featuredConsultants.map((consultant) => (
             <Card
               key={consultant.id}
               style={styles.consultantCard}
@@ -198,19 +200,19 @@ export default function HomeScreen() {
                 </View>
                 <View style={styles.consultantInfo}>
                   <Text style={[styles.consultantName, { color: colors.foreground }]}>{consultant.name}</Text>
-                  <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>{consultant.title}</Text>
+                  <Text style={[styles.consultantTitle, { color: colors.mutedForeground }]}>{consultant.specialty}</Text>
                   <View style={styles.consultantMeta}>
                     <View style={styles.ratingRow}>
                       <Feather name="star" size={12} color="#d4a853" />
-                      <Text style={[styles.rating, { color: colors.mutedForeground }]}>{consultant.rating}</Text>
+                      <Text style={[styles.rating, { color: colors.mutedForeground }]}>{consultant.rating.toFixed(1)}</Text>
                     </View>
-                    <Text style={[styles.sessions, { color: colors.mutedForeground }]}>{consultant.sessions} جلسة</Text>
+                    <Text style={[styles.sessions, { color: colors.mutedForeground }]}>{consultant.experience} سنوات</Text>
                   </View>
                 </View>
                 <View style={styles.consultantRight}>
-                  <Text style={[styles.price, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
+                  <Text style={[styles.price, { color: colors.primary }]}>${consultant.price}</Text>
                   <Text style={[styles.perSession, { color: colors.mutedForeground }]}>/ جلسة</Text>
-                  <Badge label="متاح" color="#007A68" bgColor="#E0F4EF" />
+                  {consultant.chatEnabled && <Badge label="متاح" color="#007A68" bgColor="#E0F4EF" />}
                 </View>
               </View>
             </Card>
