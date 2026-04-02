@@ -12,7 +12,9 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as DocumentPicker from "expo-document-picker";
 import { useAuth } from "@/context/AuthContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import { useColors } from "@/hooks/useColors";
 import { Badge, Button } from "@/components/UI";
 import { CONSULTANTS, SERVICES } from "@/data/mockData";
@@ -35,8 +37,28 @@ export default function ConsultantDetailScreen() {
   const [loading, setLoading] = useState(false);
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const [uploadedDoc, setUploadedDoc] = useState<string | null>(null);
+
   const consultant = CONSULTANTS.find((c) => c.id === id);
   const service = consultant ? SERVICES.find((s) => s.id === consultant.serviceId) : null;
+  const fav = consultant ? isFavorite(consultant.id) : false;
+
+  const handlePickDocument = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ["application/pdf", "image/*"],
+        copyToCacheDirectory: true,
+      });
+      if (!result.canceled && result.assets[0]) {
+        setUploadedDoc(result.assets[0].name);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        Alert.alert("تم الرفع", `تم إرفاق "${result.assets[0].name}" بنجاح`);
+      }
+    } catch (e) {
+      Alert.alert("خطأ", "تعذّر رفع الملف");
+    }
+  };
 
   if (!consultant) {
     return (
@@ -92,7 +114,15 @@ export default function ConsultantDetailScreen() {
           <Feather name="arrow-right" size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>ملف المستشار</Text>
-        <View style={{ width: 36 }} />
+        <TouchableOpacity
+          style={[styles.backBtn, { backgroundColor: fav ? "#fee2e2" : colors.surfaceAlt, borderRadius: 18 }]}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            toggleFavorite(consultant.id);
+          }}
+        >
+          <Feather name="heart" size={20} color={fav ? "#e53e3e" : colors.mutedForeground} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
@@ -213,6 +243,30 @@ export default function ConsultantDetailScreen() {
             </Text>
           </TouchableOpacity>
 
+          {/* Document Upload */}
+          <View style={[styles.section, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground, marginBottom: 12 }]}>
+              إرفاق مستند (اختياري)
+            </Text>
+            <TouchableOpacity
+              style={[styles.uploadBtn, { borderColor: colors.primary, backgroundColor: colors.secondary }]}
+              onPress={handlePickDocument}
+            >
+              <Feather name="paperclip" size={18} color={colors.primary} />
+              <Text style={[styles.uploadBtnText, { color: colors.primary }]}>
+                {uploadedDoc ?? "رفع ملف PDF أو صورة"}
+              </Text>
+              {uploadedDoc && (
+                <TouchableOpacity onPress={() => setUploadedDoc(null)}>
+                  <Feather name="x" size={16} color={colors.mutedForeground} />
+                </TouchableOpacity>
+              )}
+            </TouchableOpacity>
+            <Text style={[styles.uploadHint, { color: colors.mutedForeground }]}>
+              يمكنك إرفاق تقارير طبية أو وثائق تساعد المستشار على فهم حالتك
+            </Text>
+          </View>
+
           <View style={[styles.bookingFooter, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.priceSummary}>
               <Text style={[styles.totalLabel, { color: colors.mutedForeground }]}>إجمالي الجلسة</Text>
@@ -290,6 +344,18 @@ const styles = StyleSheet.create({
   timeSlotsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   timeSlot: { paddingVertical: 10, paddingHorizontal: 14 },
   timeText: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  uploadBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    marginBottom: 8,
+  },
+  uploadBtnText: { flex: 1, fontSize: 14, fontFamily: "Inter_500Medium" },
+  uploadHint: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18, textAlign: "right" },
   bookingFooter: {
     padding: 16,
     borderRadius: 14,

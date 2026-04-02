@@ -89,14 +89,17 @@ function ConsultantCard({ consultant }: { consultant: Consultant }) {
 export default function ConsultantsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { favorites } = useFavorites();
   const [search, setSearch] = useState("");
   const [selectedService, setSelectedService] = useState<string | null>(null);
+  const [favOnly, setFavOnly] = useState(false);
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
   const filtered = CONSULTANTS.filter((c) => {
     const matchesSearch = !search || c.name.includes(search) || c.specialty.includes(search);
     const matchesService = !selectedService || c.serviceId === selectedService;
-    return matchesSearch && matchesService;
+    const matchesFav = !favOnly || favorites.includes(c.id);
+    return matchesSearch && matchesService && matchesFav;
   });
 
   return (
@@ -125,32 +128,59 @@ export default function ConsultantsScreen() {
 
       <View style={[styles.filters, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <FlatList
-          data={[{ id: null, title: "الكل" }, ...SERVICES.map((s) => ({ id: s.id, title: s.title }))]}
+          data={[
+            { id: "favorites", title: "❤️ المفضلون" },
+            { id: null, title: "الكل" },
+            ...SERVICES.map((s) => ({ id: s.id, title: s.title })),
+          ]}
           keyExtractor={(item) => item.id || "all"}
           horizontal
           showsHorizontalScrollIndicator={false}
+          inverted
           contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[
-                styles.filterChip,
-                {
-                  backgroundColor: selectedService === item.id ? colors.primary : colors.secondary,
-                  borderRadius: 20,
-                },
-              ]}
-              onPress={() => setSelectedService(item.id)}
-            >
-              <Text
+          renderItem={({ item }) => {
+            const isActive =
+              item.id === "favorites"
+                ? favOnly
+                : selectedService === item.id && !favOnly;
+            return (
+              <TouchableOpacity
                 style={[
-                  styles.filterText,
-                  { color: selectedService === item.id ? "#fff" : colors.primary },
+                  styles.filterChip,
+                  {
+                    backgroundColor: isActive ? (item.id === "favorites" ? "#fee2e2" : colors.primary) : colors.secondary,
+                    borderRadius: 20,
+                    borderWidth: item.id === "favorites" ? 1 : 0,
+                    borderColor: item.id === "favorites" ? "#e53e3e40" : "transparent",
+                  },
                 ]}
+                onPress={() => {
+                  if (item.id === "favorites") {
+                    setFavOnly((v) => !v);
+                    setSelectedService(null);
+                  } else {
+                    setFavOnly(false);
+                    setSelectedService(item.id as string | null);
+                  }
+                }}
               >
-                {item.title}
-              </Text>
-            </TouchableOpacity>
-          )}
+                <Text
+                  style={[
+                    styles.filterText,
+                    {
+                      color: isActive
+                        ? item.id === "favorites"
+                          ? "#e53e3e"
+                          : "#fff"
+                        : colors.primary,
+                    },
+                  ]}
+                >
+                  {item.title}
+                </Text>
+              </TouchableOpacity>
+            );
+          }}
         />
       </View>
 
@@ -198,9 +228,10 @@ const styles = StyleSheet.create({
   filterText: { fontSize: 13, fontFamily: "Inter_500Medium" },
   card: { padding: 14 },
   cardRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
-  cardRight: {},
+  cardRight: { gap: 6, alignItems: "center" },
   avatar: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontSize: 20, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  favBtn: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   cardInfo: { flex: 1, alignItems: "flex-end" },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 3 },
   name: { fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold" },
