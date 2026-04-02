@@ -32,6 +32,9 @@ function RootLayoutNav() {
       <Stack.Screen name="consultants/[id]" />
       <Stack.Screen name="services/[id]" />
       <Stack.Screen name="notifications" />
+      <Stack.Screen name="consultations/index" />
+      <Stack.Screen name="consultations/[id]" />
+      <Stack.Screen name="sessions/report/[id]" />
     </Stack>
   );
 }

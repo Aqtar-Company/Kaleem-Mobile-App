@@ -83,6 +83,28 @@ function SessionCard({ session }: { session: Session }) {
           </TouchableOpacity>
         </View>
       )}
+      {session.status === "completed" && (
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={[
+              styles.actionBtn,
+              {
+                backgroundColor: colors.primary,
+                flex: 1,
+              },
+            ]}
+            onPress={() =>
+              router.push({
+                pathname: "/sessions/report/[id]",
+                params: { id: session.id },
+              })
+            }
+          >
+            <Feather name="file-text" size={14} color="#fff" />
+            <Text style={[styles.actionBtnText, { color: "#fff" }]}>عرض تقرير الجلسة</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </Card>
   );
 }
@@ -135,6 +157,15 @@ export default function SessionsScreen() {
             </Text>
           </TouchableOpacity>
         ))}
+        <TouchableOpacity
+          style={[styles.tab, { borderBottomWidth: 2, borderBottomColor: "transparent" }]}
+          onPress={() => router.push("/consultations")}
+        >
+          <View style={styles.consultTab}>
+            <Feather name="edit-3" size={13} color={colors.mutedForeground} />
+            <Text style={[styles.tabText, { color: colors.mutedForeground }]}>كتابية</Text>
+          </View>
+        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -236,4 +267,5 @@ const styles = StyleSheet.create({
   emptySubtitle: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
   emptyBtn: { paddingVertical: 12, paddingHorizontal: 24, marginTop: 8 },
   emptyBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  consultTab: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

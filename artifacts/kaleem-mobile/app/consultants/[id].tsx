@@ -193,16 +193,36 @@ export default function ConsultantDetailScreen() {
             </View>
           </View>
 
+          <TouchableOpacity
+            style={[
+              styles.writtenConsultBtn,
+              {
+                borderColor: colors.primary,
+                borderRadius: colors.radius,
+                backgroundColor: colors.secondary,
+              },
+            ]}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              router.push("/consultations");
+            }}
+          >
+            <Feather name="edit-3" size={16} color={colors.primary} />
+            <Text style={[styles.writtenConsultText, { color: colors.primary }]}>
+              استشارة كتابية مع {consultant.name.split(" ").slice(-1)[0]}
+            </Text>
+          </TouchableOpacity>
+
           <View style={[styles.bookingFooter, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.priceSummary}>
               <Text style={[styles.totalLabel, { color: colors.mutedForeground }]}>إجمالي الجلسة</Text>
               <Text style={[styles.totalPrice, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
             </View>
             <Button
-              title={consultant.available ? "احجز الجلسة" : "أرسل استشارة كتابية"}
+              title="احجز جلسة"
               onPress={handleBook}
               loading={loading}
-              disabled={!selectedTime}
+              disabled={!selectedTime || !consultant.available}
               style={{ flex: 1 }}
             />
           </View>
@@ -279,4 +299,13 @@ const styles = StyleSheet.create({
   priceSummary: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   totalLabel: { fontSize: 14, fontFamily: "Inter_400Regular" },
   totalPrice: { fontSize: 24, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  writtenConsultBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 13,
+    borderWidth: 1.5,
+    gap: 8,
+  },
+  writtenConsultText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
 });
