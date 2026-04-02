@@ -24,10 +24,10 @@ const SESSION_TYPES: Record<string, { icon: keyof typeof Feather.glyphMap; label
 };
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
-  scheduled: { label: "قادمة", color: "#007A68", bgColor: "#E4F4F0" },
-  upcoming: { label: "قادمة", color: "#007A68", bgColor: "#E4F4F0" },
-  active: { label: "جارية", color: "#007A68", bgColor: "#E4F4F0" },
-  completed: { label: "مكتملة", color: "#5A8078", bgColor: "#ECF6F3" },
+  scheduled: { label: "قادمة", color: "#0071A8", bgColor: "#E1F0F7" },
+  upcoming: { label: "قادمة", color: "#0071A8", bgColor: "#E1F0F7" },
+  active: { label: "جارية", color: "#0071A8", bgColor: "#E1F0F7" },
+  completed: { label: "مكتملة", color: "#4A7A96", bgColor: "#EBF4F9" },
   cancelled: { label: "ملغاة", color: "#e53e3e", bgColor: "#fee2e2" },
   missed: { label: "فائتة", color: "#d4a853", bgColor: "#fffbeb" },
 };
@@ -276,13 +276,13 @@ const styles = StyleSheet.create({
   sessionConsultant: { flexDirection: "row", alignItems: "center", gap: 10 },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  sessionConsultantInfo: { alignItems: "flex-end" },
-  consultantName: { fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  consultantTitle: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  sessionConsultantInfo: { flex: 1 },
+  consultantName: { fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold", textAlign: "right" },
+  consultantTitle: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2, textAlign: "right" },
   sessionDetails: { padding: 12, marginBottom: 12 },
   detailRow: { flexDirection: "row", justifyContent: "space-around" },
   detailItem: { alignItems: "center", gap: 4 },
-  detailText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+  detailText: { fontSize: 12, fontFamily: "Inter_500Medium", textAlign: "center" },
   actionRow: { flexDirection: "row", gap: 10 },
   actionBtn: {
     flex: 1,
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   rateBtn: { backgroundColor: "transparent", borderWidth: 1.5 },
   actionBtnText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   empty: { alignItems: "center", paddingVertical: 60, gap: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  emptyTitle: { fontSize: 18, fontWeight: "600", fontFamily: "Inter_600SemiBold", textAlign: "center" },
   emptySubtitle: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
   emptyBtn: { paddingVertical: 12, paddingHorizontal: 24, marginTop: 8 },
   emptyBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_600SemiBold" },

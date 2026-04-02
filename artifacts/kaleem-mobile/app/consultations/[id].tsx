@@ -131,7 +131,7 @@ export default function ConsultationDetailScreen() {
               }
               size={14}
               color={
-                consultation.status === "answered" ? "#007A68" : "#d4a853"
+                consultation.status === "answered" ? "#0071A8" : "#d4a853"
               }
             />
             <Text
@@ -140,7 +140,7 @@ export default function ConsultationDetailScreen() {
                 {
                   color:
                     consultation.status === "answered"
-                      ? "#007A68"
+                      ? "#0071A8"
                       : "#d4a853",
                 },
               ]}

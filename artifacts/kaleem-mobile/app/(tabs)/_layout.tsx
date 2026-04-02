@@ -3,7 +3,7 @@ import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Tabs } from "expo-router";
 import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
-import { Feather } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -82,11 +82,11 @@ function ClassicTabLayout() {
         name="index"
         options={{
           title: "كليم AI",
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ color, focused }) =>
             isIOS ? (
-              <SymbolView name="message.circle" tintColor={color} size={24} />
+              <SymbolView name="message.circle.fill" tintColor={color} size={24} />
             ) : (
-              <Feather name="message-circle" size={22} color={color} />
+              <Ionicons name={focused ? "chatbubble-ellipses" : "chatbubble-ellipses-outline"} size={23} color={color} />
             ),
         }}
       />
@@ -94,11 +94,11 @@ function ClassicTabLayout() {
         name="home"
         options={{
           title: "الرئيسية",
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ color, focused }) =>
             isIOS ? (
-              <SymbolView name="house" tintColor={color} size={24} />
+              <SymbolView name="house.fill" tintColor={color} size={24} />
             ) : (
-              <Feather name="home" size={22} color={color} />
+              <Ionicons name={focused ? "home" : "home-outline"} size={23} color={color} />
             ),
         }}
       />
@@ -106,11 +106,11 @@ function ClassicTabLayout() {
         name="sessions"
         options={{
           title: "جلساتي",
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ color, focused }) =>
             isIOS ? (
               <SymbolView name="calendar" tintColor={color} size={24} />
             ) : (
-              <Feather name="calendar" size={22} color={color} />
+              <Ionicons name={focused ? "calendar" : "calendar-outline"} size={23} color={color} />
             ),
         }}
       />
@@ -118,11 +118,11 @@ function ClassicTabLayout() {
         name="wallet"
         options={{
           title: "المحفظة",
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ color, focused }) =>
             isIOS ? (
-              <SymbolView name="creditcard" tintColor={color} size={24} />
+              <SymbolView name="creditcard.fill" tintColor={color} size={24} />
             ) : (
-              <Feather name="credit-card" size={22} color={color} />
+              <Ionicons name={focused ? "wallet" : "wallet-outline"} size={23} color={color} />
             ),
         }}
       />
@@ -130,11 +130,11 @@ function ClassicTabLayout() {
         name="profile"
         options={{
           title: "حسابي",
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ color, focused }) =>
             isIOS ? (
-              <SymbolView name="person" tintColor={color} size={24} />
+              <SymbolView name="person.fill" tintColor={color} size={24} />
             ) : (
-              <Feather name="user" size={22} color={color} />
+              <Ionicons name={focused ? "person" : "person-outline"} size={23} color={color} />
             ),
         }}
       />
@@ -148,3 +148,5 @@ export default function TabLayout() {
   }
   return <ClassicTabLayout />;
 }
+
+const styles = StyleSheet.create({});

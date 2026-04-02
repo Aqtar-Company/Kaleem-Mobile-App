@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useRef, useState } from "react";
@@ -24,7 +25,7 @@ function TypingIndicator() {
   return (
     <View style={[styles.bubbleContainer, styles.assistantContainer]}>
       <View style={[styles.avatarSmall, { backgroundColor: colors.primary }]}>
-        <Feather name="cpu" size={12} color="#fff" />
+        <Ionicons name="sparkles" size={12} color="#fff" />
       </View>
       <View style={[styles.typingBubble, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.typingText, { color: colors.mutedForeground }]}>يكتب...</Text>
@@ -58,7 +59,7 @@ export default function ChatScreen() {
       <View style={[styles.bubbleContainer, isUser ? styles.userContainer : styles.assistantContainer]}>
         {!isUser && (
           <View style={[styles.avatarSmall, { backgroundColor: colors.primary }]}>
-            <Feather name="cpu" size={12} color="#fff" />
+            <Ionicons name="sparkles" size={12} color="#fff" />
           </View>
         )}
         <View

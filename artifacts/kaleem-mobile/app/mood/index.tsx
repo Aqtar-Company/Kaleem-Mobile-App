@@ -21,7 +21,7 @@ const MOODS: { level: MoodLevel; emoji: string; label: string; color: string }[]
   { level: 2, emoji: "😟", label: "سيء", color: "#f6ad55" },
   { level: 3, emoji: "😐", label: "مقبول", color: "#d4a853" },
   { level: 4, emoji: "🙂", label: "جيد", color: "#68d391" },
-  { level: 5, emoji: "😊", label: "ممتاز", color: "#007A68" },
+  { level: 5, emoji: "😊", label: "ممتاز", color: "#0071A8" },
 ];
 
 const WEEK_DAYS_AR = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];

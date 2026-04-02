@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
@@ -113,7 +114,7 @@ export default function WalletScreen() {
       contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
     >
       <LinearGradient
-        colors={["#007A68", "#004D40"]}
+        colors={["#0071A8", "#003E6B"]}
         style={[styles.balanceCard, { paddingTop: topPadding + 20 }]}
       >
         <Text style={styles.balanceLabel}>رصيد محفظتك</Text>
@@ -122,12 +123,12 @@ export default function WalletScreen() {
 
         <View style={styles.aiStats}>
           <View style={[styles.statBox, { backgroundColor: "rgba(255,255,255,0.15)" }]}>
-            <Feather name="message-circle" size={20} color="#fff" />
+            <Ionicons name="chatbubble-ellipses" size={20} color="#fff" />
             <Text style={styles.statValue}>{user?.aiMessages || 0}</Text>
             <Text style={styles.statLabel}>رسائل AI متبقية</Text>
           </View>
           <View style={[styles.statBox, { backgroundColor: "rgba(255,255,255,0.15)" }]}>
-            <Feather name="calendar" size={20} color="#fff" />
+            <Ionicons name="calendar" size={20} color="#fff" />
             <Text style={styles.statValue}>2</Text>
             <Text style={styles.statLabel}>جلسات محجوزة</Text>
           </View>
@@ -149,18 +150,18 @@ export default function WalletScreen() {
             key={tx.id}
             style={[styles.txRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius - 4 }]}
           >
-            <View style={[styles.txIcon, { backgroundColor: tx.type === "credit" ? "#E4F4F0" : "#fee2e2" }]}>
-              <Feather
-                name={tx.type === "credit" ? "arrow-down-left" : "arrow-up-right"}
+            <View style={[styles.txIcon, { backgroundColor: tx.type === "credit" ? "#E1F0F7" : "#fee2e2" }]}>
+              <Ionicons
+                name={tx.type === "credit" ? "arrow-down" : "arrow-up"}
                 size={16}
-                color={tx.type === "credit" ? "#007A68" : "#e53e3e"}
+                color={tx.type === "credit" ? "#0071A8" : "#e53e3e"}
               />
             </View>
             <View style={styles.txInfo}>
               <Text style={[styles.txLabel, { color: colors.foreground }]}>{tx.label}</Text>
               <Text style={[styles.txDate, { color: colors.mutedForeground }]}>{tx.date}</Text>
             </View>
-            <Text style={[styles.txAmount, { color: tx.type === "credit" ? "#007A68" : "#e53e3e" }]}>
+            <Text style={[styles.txAmount, { color: tx.type === "credit" ? "#0071A8" : "#e53e3e" }]}>
               {tx.type === "credit" ? "+" : "-"}${tx.amount}
             </Text>
           </View>

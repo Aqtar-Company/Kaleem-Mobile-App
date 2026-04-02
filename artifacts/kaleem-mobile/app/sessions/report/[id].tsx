@@ -79,7 +79,7 @@ const MOCK_REPORTS: Record<
 };
 
 const MOOD_CONFIG = {
-  excellent: { label: "ممتاز", color: "#007A68", bgColor: "#E4F4F0", icon: "smile" as const },
+  excellent: { label: "ممتاز", color: "#0071A8", bgColor: "#E1F0F7", icon: "smile" as const },
   good: { label: "جيد", color: "#2b6cb0", bgColor: "#ebf8ff", icon: "thumbs-up" as const },
   moderate: { label: "متوسط", color: "#d4a853", bgColor: "#fffbeb", icon: "meh" as const },
   needs_attention: { label: "يحتاج متابعة", color: "#e53e3e", bgColor: "#fee2e2", icon: "alert-circle" as const },
@@ -245,7 +245,7 @@ export default function SessionReportScreen() {
         {/* Recommendations */}
         <ReportSection icon="check-circle" title="التوصيات" colors={colors}>
           {report.recommendations.map((rec, i) => (
-            <BulletItem key={i} text={rec} colors={colors} icon="check" color="#007A68" />
+            <BulletItem key={i} text={rec} colors={colors} icon="check" color="#0071A8" />
           ))}
         </ReportSection>
 

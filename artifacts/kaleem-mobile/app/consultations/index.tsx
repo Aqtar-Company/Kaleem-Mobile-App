@@ -163,9 +163,9 @@ export default function ConsultationsScreen() {
             <View style={styles.cardHeader}>
               <Badge
                 label={item.status === "answered" ? "مجابة" : "بانتظار الرد"}
-                color={item.status === "answered" ? "#007A68" : "#d4a853"}
+                color={item.status === "answered" ? "#0071A8" : "#d4a853"}
                 bgColor={
-                  item.status === "answered" ? "#E4F4F0" : "#fffbeb"
+                  item.status === "answered" ? "#E1F0F7" : "#fffbeb"
                 }
               />
               <View style={styles.consultantRow}>

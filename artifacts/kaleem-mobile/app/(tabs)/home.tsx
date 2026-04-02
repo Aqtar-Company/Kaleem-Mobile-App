@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -68,7 +69,7 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 120 : 100 }}
       >
         <LinearGradient
-          colors={["#007A68", "#004D40"]}
+          colors={["#0071A8", "#003E6B"]}
           style={[styles.headerGradient, { paddingTop: topPadding + 16 }]}
         >
           <View style={styles.headerTop}>
@@ -77,7 +78,7 @@ export default function HomeScreen() {
                 style={styles.notifBtn}
                 onPress={() => router.push("/notifications")}
               >
-                <Feather name="bell" size={22} color="#fff" />
+                <Ionicons name="notifications" size={22} color="#fff" />
                 {unreadCount > 0 && (
                   <View style={styles.notifBadge}>
                     <Text style={styles.notifBadgeText}>{unreadCount > 9 ? "9+" : unreadCount}</Text>
@@ -88,7 +89,7 @@ export default function HomeScreen() {
                 style={styles.notifBtn}
                 onPress={() => router.push("/schedule")}
               >
-                <Feather name="calendar" size={22} color="#fff" />
+                <Ionicons name="calendar" size={22} color="#fff" />
               </TouchableOpacity>
             </View>
             <View>
@@ -164,7 +165,7 @@ export default function HomeScreen() {
             activeOpacity={0.8}
           >
             <View style={[styles.aiIcon, { backgroundColor: colors.primary }]}>
-              <Feather name="cpu" size={18} color="#fff" />
+              <Ionicons name="sparkles" size={18} color="#fff" />
             </View>
             <View style={styles.aiPromptText}>
               <Text style={[styles.aiPromptTitle, { color: colors.foreground }]}>كليم AI</Text>
@@ -209,7 +210,7 @@ export default function HomeScreen() {
                 <View style={styles.consultantRight}>
                   <Text style={[styles.price, { color: colors.primary }]}>${consultant.pricePerSession}</Text>
                   <Text style={[styles.perSession, { color: colors.mutedForeground }]}>/ جلسة</Text>
-                  <Badge label="متاح" color="#007A68" bgColor="#E4F4F0" />
+                  <Badge label="متاح" color="#0071A8" bgColor="#E1F0F7" />
                 </View>
               </View>
             </Card>
@@ -225,7 +226,7 @@ export default function HomeScreen() {
         }}
         activeOpacity={0.85}
       >
-        <Feather name="alert-circle" size={20} color="#fff" />
+        <Ionicons name="warning" size={20} color="#fff" />
         <Text style={styles.emergencyFabText}>طوارئ</Text>
       </TouchableOpacity>
     </View>
@@ -308,9 +309,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  aiPromptText: { flex: 1, alignItems: "flex-end" },
-  aiPromptTitle: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  aiPromptSub: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
+  aiPromptText: { flex: 1 },
+  aiPromptTitle: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold", textAlign: "right" },
+  aiPromptSub: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2, textAlign: "right" },
   servicesGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -351,9 +352,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   consultantInitial: { color: "#fff", fontSize: 18, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  consultantInfo: { flex: 1, alignItems: "flex-end" },
-  consultantName: { fontSize: 15, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  consultantTitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
+  consultantInfo: { flex: 1 },
+  consultantName: { fontSize: 15, fontWeight: "600", fontFamily: "Inter_600SemiBold", textAlign: "right" },
+  consultantTitle: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2, textAlign: "right" },
   consultantMeta: { flexDirection: "row", gap: 10, marginTop: 4 },
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 3 },
   rating: { fontSize: 12, fontFamily: "Inter_400Regular" },

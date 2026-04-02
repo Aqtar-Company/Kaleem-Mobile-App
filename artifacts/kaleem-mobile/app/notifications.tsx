@@ -7,10 +7,10 @@ import { useColors } from "@/hooks/useColors";
 import { useNotifications } from "@/context/NotificationsContext";
 
 const CATEGORY_COLORS: Record<string, string> = {
-  session: "#007A68",
+  session: "#0071A8",
   ai: "#6366f1",
   wallet: "#d4a853",
-  system: "#5A8078",
+  system: "#4A7A96",
 };
 
 export default function NotificationsScreen() {
